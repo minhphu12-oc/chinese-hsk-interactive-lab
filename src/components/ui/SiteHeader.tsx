@@ -209,7 +209,7 @@ export function SiteHeader() {
 
             <div className="mt-5 space-y-4">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                <strong>✦ Người học không cần tự lấy khóa AI.</strong> Chủ website cần cấu hình Gemini một lần trên máy chủ để mọi người dùng được; nếu chưa có khóa, chấm phát âm sẽ báo rõ và không cho điểm giả. Khóa cá nhân bên dưới chỉ là tùy chọn.
+                <strong>✦ Người học không cần tự lấy khóa AI.</strong> Chủ website có thể cấu hình Gemini một lần trên máy chủ để mọi người dùng được; nếu chưa có khóa, các tính năng trợ lý AI sẽ báo rõ. Khóa cá nhân bên dưới chỉ là tùy chọn.
               </div>
 
               <details className="group border-t border-[var(--border)] pt-3">

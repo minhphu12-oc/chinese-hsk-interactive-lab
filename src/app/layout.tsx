@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/ui/SiteHeader";
 export const metadata: Metadata = {
   title: "Hán Ngữ Lab — Tự Học Tiếng Trung Lộ Trình HSK 1 → HSK 6",
   description:
-    "Nền tảng tự học tiếng Trung: lộ trình HSK 1 đến HSK 6, luyện nghe nói viết, thi thử và đồng bộ tiến độ học bằng tên tài khoản.",
+    "Nền tảng tự học tiếng Trung: lộ trình HSK 1 đến HSK 6, luyện nghe viết, thi thử và đồng bộ tiến độ học bằng tên tài khoản.",
 };
 
 const THEME_INIT_SCRIPT = `

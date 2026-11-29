@@ -64,7 +64,7 @@ export default function NotebookPage() {
             Mục tiêu tương tác mỗi ngày ({progress.dailyGoalWords} lượt/ngày)
           </h2>
           <p className="text-xs text-[var(--fg-muted)]">
-            Mỗi lần lật ôn từ SRS, hoàn tất viết chữ Hán hoặc chấm phát âm đều cộng điểm giữ chuỗi Streak.
+            Mỗi lần lật ôn từ SRS hoặc hoàn tất viết chữ Hán đều cộng điểm giữ chuỗi Streak.
           </p>
           <input
             type="range"
