@@ -4,7 +4,7 @@
 
 🌐 **[Mở Hán Ngữ Lab](https://chinese-hsk-interactive-lab.vercel.app)** — không cần cài đặt.
 
-Tiến độ học được lưu riêng trong trình duyệt và thiết bị bạn đang dùng. Để chuyển dữ liệu sang thiết bị khác, hãy dùng chức năng Sao lưu / Nhập dữ liệu trong ứng dụng.
+Tiến độ học được lưu trong tài khoản để bạn tiếp tục trên thiết bị khác; khi chưa đăng nhập, dữ liệu vẫn được lưu trên trình duyệt hiện tại.
 
 Ứng dụng web tự học tiếng Trung thiết kế theo phong cách tối giản, tập trung cao độ, tích hợp đầy đủ lộ trình từ **HSK 1 đến HSK 6**, giọng đọc **Neural Mandarin TTS** 2 tốc độ, luyện viết nét chữ Hán trên ô chữ Mễ (米字格), **Phòng Luyện Giao Tiếp AI (Zero-Setup)**, **Phòng Thi Thử HSK Chuẩn Quốc Tế 3 Kỹ Năng**, thuật toán lặp lại ngắt quãng **SM-2** và giữ chuỗi **Daily Streak**.
 
@@ -21,7 +21,7 @@ Tiến độ học được lưu riêng trong trình duyệt và thiết bị b�
 - **Phòng luyện viết chữ Hán (`HanziWriter`):** Xem hoạt ảnh thứ tự nét bút chuẩn (đánh dấu màu đỏ chu sa cho bộ thủ) và tự tô/viết kiểm tra trực tiếp trên lưới ô chữ Mễ.
 - **Hệ thống AI Tích hợp sẵn 100% (Zero-Setup):**
   - Toàn bộ tính năng **Hội thoại nhập vai (`/api/ai/speaking-partner`)**, **Hỏi đáp Ngữ pháp (`/api/ai/chat`)**, **Chấm phát âm (`/api/ai/grade-speech`)** và **Chấm đặt câu (`/api/ai/grade-vocab`)** hoạt động ngay lập tức khi mở web mà không yêu cầu người dùng nhập API Key (tự động nâng cấp lên `@google/genai` nếu máy chủ có cấu hình `GEMINI_API_KEY`).
-- **Tài khoản và đồng bộ tiến độ:** Có thể tạo tài khoản hoặc đăng nhập chỉ bằng tên để lưu từ vựng SRS, chuỗi Streak, sổ tay và lịch sử thi trên máy chủ, rồi tiếp tục học ở thiết bị khác. Không có mật khẩu: ai biết tên đăng nhập có thể vào tài khoản đó. Khi chưa cấu hình `DATABASE_URL`, tiến độ vẫn được lưu trên trình duyệt hiện tại; hỗ trợ xuất / nhập tệp sao lưu `.json`.
+- **Tài khoản và đồng bộ tiến độ:** Có thể tạo tài khoản hoặc đăng nhập chỉ bằng tên để lưu từ vựng SRS, chuỗi Streak, sổ tay và lịch sử thi trên máy chủ, rồi tiếp tục học ở thiết bị khác. Không có mật khẩu: ai biết tên đăng nhập có thể vào tài khoản đó. Khi chưa cấu hình `DATABASE_URL`, tiến độ vẫn được lưu trên trình duyệt hiện tại.
 
 ## Khởi chạy trên máy cá nhân
 

@@ -261,7 +261,7 @@ export function HskMockExamClient() {
         }
       }
 
-      // Persist official exam attempt to ProgressProvider (localStorage + disk JSON)
+      // Persist the official exam attempt through ProgressProvider.
       saveExamAttempt?.({
         hskLevel: exam.level,
         listeningScore: summary.listeningScore,

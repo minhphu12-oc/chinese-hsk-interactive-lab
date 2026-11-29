@@ -763,7 +763,13 @@ export async function POST(request: Request) {
 
     const apiKey = resolveGeminiApiKey(request);
     if (!apiKey) {
-      return NextResponse.json(buildBuiltInRoleplayTurn(body));
+      return NextResponse.json(
+        {
+          error:
+            "Phòng hội thoại AI chưa được kết nối. Em không muốn trả lời theo kịch bản có sẵn khi chưa hiểu câu anh vừa nói.",
+        },
+        { status: 503 },
+      );
     }
 
     try {
@@ -783,6 +789,11 @@ export async function POST(request: Request) {
           ? `Câu người học vừa nói/nhập: "${body.userText.trim()}"`
           : "Người học vừa gửi đoạn thu âm giọng nói tiếng Trung đính kèm.",
         "Nhiệm vụ:",
+        "Ưu tiên nội dung câu mới nhất của người học. Kịch bản chỉ là bối cảnh, không phải danh sách câu trả lời bắt buộc. Không tự chuyển sang chủ đề khác hoặc dùng câu thoại mẫu nếu câu đó không liên quan trực tiếp.",
+        "Nếu người học nói ngoài chủ đề, hãy trả lời đúng điều họ vừa nói trước rồi mới nhẹ nhàng nối lại tình huống. Nếu âm thanh hoặc ý nghĩa chưa rõ, hãy nói rằng bạn chưa hiểu và hỏi lại ngắn gọn; tuyệt đối không đoán ý rồi trả lời một chủ đề khác.",
+        body.audioBase64
+          ? "Âm thanh là nguồn chính. Nếu transcript nhận dạng từ trình duyệt không khớp âm thanh, hãy dựa vào âm thanh và sửa transcript trong correctedUserZh. Nếu không nghe rõ, hãy yêu cầu người học nhắc lại."
+          : "Trả lời theo câu người học vừa nhập, không suy diễn thêm thông tin họ chưa nói.",
         `1. Đáp lại tự nhiên, đúng vai diễn bằng tiếng Trung phù hợp từ vựng HSK ${level} (replyZh, replyPinyin có dấu thanh điệu, replyVi dịch tiếng Việt tự nhiên) và đặt 1 câu hỏi mở để duy trì cuộc trò chuyện.`,
         "2. Chấm điểm phát âm (pronunciationScore 0-100), ngữ pháp (grammarScore 0-100), sửa câu của người học cho tự nhiên như người bản xứ (correctedUserZh) và nhận xét ngắn gọn bằng tiếng Việt (feedbackVi).",
         "3. Đưa ra đúng 3 câu gợi ý trả lời tiếp theo (suggestedResponses: mỗi câu gồm zh, pinyin, vi) phù hợp trực tiếp với câu hỏi bạn vừa đặt.",
@@ -860,10 +871,22 @@ export async function POST(request: Request) {
         }
       }
     } catch {
-      // Fallback seamlessly to built-in conversational roleplay engine
+      return NextResponse.json(
+        {
+          error:
+            "AI chưa xử lý được câu vừa nói. Em chưa tạo câu trả lời thay thế để tránh lạc đề; anh thử lại sau nhé.",
+        },
+        { status: 502 },
+      );
     }
 
-    return NextResponse.json(buildBuiltInRoleplayTurn(body));
+    return NextResponse.json(
+      {
+        error:
+          "AI không trả về câu trả lời hợp lệ. Em chưa tạo câu thay thế để tránh phản hồi sai ý.",
+      },
+      { status: 502 },
+    );
   } catch {
     return NextResponse.json(
       { error: "Không thể xử lý lượt hội thoại lúc này." },

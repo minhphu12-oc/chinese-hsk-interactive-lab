@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
 import { getWordById, type VocabWord } from "@/data/hsk";
 import { SPEAKING_SCENARIOS } from "@/data/speaking-scenarios";
 import { useProgress } from "@/components/providers/ProgressProvider";
@@ -23,12 +22,7 @@ export default function NotebookPage() {
     lastSyncedAt,
     toggleBookmark,
     setDailyGoal,
-    exportBackupJson,
-    importBackupJson,
   } = useProgress();
-
-  const [notice, setNotice] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const savedWords = progress.bookmarkedWordIds
     .map((id) => getWordById(id))
@@ -37,35 +31,12 @@ export default function NotebookPage() {
   const examHistory = progress.examHistory ?? [];
   const completedScenarioIds = progress.completedScenarios ?? [];
 
-  const handleExport = () => {
-    const raw = exportBackupJson();
-    const blob = new Blob([raw], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `han-ngu-lab-progress-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setNotice("Đã xuất tệp JSON sao lưu toàn bộ tiến độ học tập.");
-  };
-
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const res = importBackupJson(String(reader.result ?? ""));
-      setNotice(res.message);
-    };
-    reader.readAsText(file);
-  };
-
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 space-y-10">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--vermilion)]">
-            Sổ tay cá nhân & Sao lưu dữ liệu
+            Sổ tay cá nhân & Tiến độ học tập
           </span>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
             Kho Từ Vựng Đã Lưu & Hồ Sơ Học Tập
@@ -88,9 +59,9 @@ export default function NotebookPage() {
         </div>
       </div>
 
-      {/* Persistence & Daily Goal Controls */}
-      <section className="surface-card rounded-2xl p-6 grid gap-6 md:grid-cols-2">
-        <div className="space-y-2">
+      {/* Daily Goal Controls */}
+      <section className="surface-card rounded-2xl p-6">
+        <div className="max-w-xl space-y-2">
           <h2 className="text-sm font-semibold">
             Mục tiêu tương tác mỗi ngày ({progress.dailyGoalWords} lượt/ngày)
           </h2>
@@ -108,37 +79,6 @@ export default function NotebookPage() {
           />
         </div>
 
-        <div className="space-y-2.5">
-          <h2 className="text-sm font-semibold">
-            Bảo toàn dữ liệu (tài khoản + thiết bị + tệp sao lưu)
-          </h2>
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="rounded-xl bg-[var(--jade)] px-4 py-2 text-xs font-semibold text-white"
-            >
-              ⬇ Tải bản sao lưu (.json)
-            </button>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs font-medium hover:border-[var(--vermilion)]"
-            >
-              ⬆ Khôi phục từ tệp (.json)
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json"
-              onChange={handleImport}
-              className="hidden"
-            />
-          </div>
-          {notice && (
-            <p className="text-xs font-medium text-[var(--jade)]">{notice}</p>
-          )}
-        </div>
       </section>
 
       {/* Persistent Official HSK Mock Exam History */}

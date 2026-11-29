@@ -241,7 +241,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Chưa cấu hình khóa Gemini để chấm âm thanh. Hệ thống không thể chấm thanh điệu chỉ từ thời lượng bản thu, nên chưa ghi nhận điểm. Anh có thể thêm khóa Gemini trong mục Sao lưu → Nâng cao.",
+            "Chưa cấu hình khóa Gemini để chấm âm thanh. Hệ thống không thể chấm thanh điệu chỉ từ thời lượng bản thu, nên chưa ghi nhận điểm. Anh có thể thêm khóa Gemini trong mục Cài đặt → Nâng cao.",
         },
         { status: 503 },
       );

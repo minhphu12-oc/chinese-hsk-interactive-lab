@@ -243,7 +243,7 @@ export default function HomePage() {
               Nhịp độ 12 tuần gần nhất
             </span>
             <Link href="/notebook" className="text-[var(--vermilion)] hover:underline">
-              Sổ tay & Sao lưu →
+              Sổ tay & Tiến độ →
             </Link>
           </div>
 

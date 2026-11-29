@@ -55,8 +55,6 @@ interface ProgressContextValue {
   ) => void;
   markScenarioCompleted: (scenarioId: string) => void;
   setDailyGoal: (goal: number) => void;
-  exportBackupJson: () => string;
-  importBackupJson: (rawJson: string) => { ok: boolean; message: string };
   resetAllProgress: () => void;
 }
 
@@ -477,42 +475,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const exportBackupJson = useCallback(() => {
-    return JSON.stringify(latestProgressRef.current, null, 2);
-  }, []);
-
-  const importBackupJson = useCallback(
-    (rawJson: string): { ok: boolean; message: string } => {
-      try {
-        const parsed = JSON.parse(rawJson) as UserStudyProgress;
-        if (
-          !parsed ||
-          typeof parsed !== "object" ||
-          typeof parsed.srsCards !== "object" ||
-          !parsed.streak
-        ) {
-          return {
-            ok: false,
-            message: "Tệp JSON không đúng cấu trúc sao lưu của Hán Ngữ Lab.",
-          };
-        }
-        const merged = mergeProgressSnapshots(parsed, latestProgressRef.current);
-        setProgress(merged);
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-        return {
-          ok: true,
-          message: "Đã khôi phục dữ liệu học tập trên trình duyệt này.",
-        };
-      } catch {
-        return {
-          ok: false,
-          message: "Không đọc được nội dung JSON. Vui lòng kiểm tra lại tệp.",
-        };
-      }
-    },
-    [],
-  );
-
   const resetAllProgress = useCallback(() => {
     const fresh = createInitialProgress();
     setProgress(fresh);
@@ -551,8 +513,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       saveExamAttempt,
       markScenarioCompleted,
       setDailyGoal,
-      exportBackupJson,
-      importBackupJson,
       resetAllProgress,
     }),
     [
@@ -578,8 +538,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       saveExamAttempt,
       markScenarioCompleted,
       setDailyGoal,
-      exportBackupJson,
-      importBackupJson,
       resetAllProgress,
     ],
   );

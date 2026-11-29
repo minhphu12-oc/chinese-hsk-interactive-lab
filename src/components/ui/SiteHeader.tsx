@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountAccess } from "./AccountAccess";
@@ -16,14 +16,11 @@ export function SiteHeader() {
     dueWordIds,
     customApiKey,
     setCustomApiKey,
-    exportBackupJson,
-    importBackupJson,
   } = useProgress();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [keyDraft, setKeyDraft] = useState(customApiKey);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const openModal = () => {
     setKeyDraft(customApiKey);
@@ -34,29 +31,6 @@ export function SiteHeader() {
   const handleSaveSettings = () => {
     setCustomApiKey(keyDraft);
     setStatusMessage("Đã lưu khóa Gemini API cục bộ trên trình duyệt của bạn.");
-  };
-
-  const handleDownloadBackup = () => {
-    const json = exportBackupJson();
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `han-ngu-lab-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setStatusMessage("Đã tải tệp sao lưu tiến độ (.json) về máy.");
-  };
-
-  const handleUploadFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = importBackupJson(String(reader.result ?? ""));
-      setStatusMessage(result.message);
-    };
-    reader.readAsText(file);
   };
 
   const navItems = [
@@ -162,13 +136,13 @@ export function SiteHeader() {
               <span>{progress.streak.current} ngày</span>
             </Link>
 
-            {/* Durable Backup & Advanced Settings Button */}
+            {/* Account Settings Button */}
             <button
               type="button"
               onClick={openModal}
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--fg-muted)] transition hover:border-[var(--vermilion)] hover:text-[var(--fg)]"
             >
-              <span>💾 Sao lưu</span>
+              <span>⚙ Cài đặt</span>
             </button>
 
             <ThemeToggle />
@@ -204,7 +178,7 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Durable Backup & Optional Advanced Modal */}
+      {/* Account and AI Settings Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
@@ -217,11 +191,11 @@ export function SiteHeader() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">
-                  Sao lưu Tiến độ Học tập
+                  Cài đặt
                 </h2>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">
                   {account
-                    ? `Tiến độ, lịch sử thi và sổ tay đang đồng bộ với tài khoản ${account.username}. Tệp sao lưu giúp anh giữ thêm một bản riêng.`
+                    ? `Tiến độ, lịch sử thi và sổ tay đang đồng bộ với tài khoản ${account.username}.`
                     : "Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay được lưu trên trình duyệt này. Tạo tài khoản để tiếp tục học trên thiết bị khác."}
                 </p>
               </div>
@@ -237,35 +211,6 @@ export function SiteHeader() {
             <div className="mt-5 space-y-4">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
                 <strong>✦ Một số công cụ học dùng được ngay.</strong> Chấm phát âm từ bản thu cần kết nối Gemini; nếu chưa có khóa, hệ thống sẽ không cho điểm để tránh đánh giá sai. Khóa cá nhân được lưu riêng trên trình duyệt này.
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
-                  Sao lưu & Khôi phục tệp JSON cá nhân
-                </span>
-                <div className="mt-2.5 flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleDownloadBackup}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs font-medium transition hover:border-[var(--jade)]"
-                  >
-                    ⬇ Xuất tệp sao lưu (.json)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs font-medium transition hover:border-[var(--vermilion)]"
-                  >
-                    ⬆ Nhập tệp khôi phục (.json)
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="application/json"
-                    onChange={handleUploadFile}
-                    className="hidden"
-                  />
-                </div>
               </div>
 
               <details className="group border-t border-[var(--border)] pt-3">
