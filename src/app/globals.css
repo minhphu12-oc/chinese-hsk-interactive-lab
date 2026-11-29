@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #faf8f4;
+  --bg-elevated: #ffffff;
+  --bg-muted: #f2eee6;
+  --fg: #18181b;
+  --fg-muted: #57534e;
+  --border: #e6e0d4;
+  --vermilion: #c84b31;
+  --vermilion-soft: rgba(200, 75, 49, 0.1);
+  --jade: #2d6a4f;
+  --jade-soft: rgba(45, 106, 79, 0.1);
+  --gold: #b45309;
+}
+
+.dark {
+  --bg: #0f1115;
+  --bg-elevated: #171a21;
+  --bg-muted: #202530;
+  --fg: #f4f3ee;
+  --fg-muted: #a8a29e;
+  --border: #2a303d;
+  --vermilion: #e86b51;
+  --vermilion-soft: rgba(232, 107, 81, 0.15);
+  --jade: #52b788;
+  --jade-soft: rgba(82, 183, 136, 0.15);
+  --gold: #f59e0b;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.font-hanzi {
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", "PMingLiU", "Microsoft YaHei", serif;
+}
+
+.font-hanzi-sans {
+  font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+/* Subtle paper grain & focus glow */
+.surface-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.surface-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--vermilion) 42%, var(--border));
+  box-shadow: 0 14px 32px -18px rgba(24, 24, 27, 0.18);
+}
+
+.dark .surface-card-hover:hover {
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1100px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+/* Soundwave bars animation */
+@keyframes soundbar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-soundbar-1 {
+  animation: soundbar 0.7s ease-in-out infinite;
+}
+
+.animate-soundbar-2 {
+  animation: soundbar 0.7s ease-in-out 0.15s infinite;
+}
+
+.animate-soundbar-3 {
+  animation: soundbar 0.7s ease-in-out 0.3s infinite;
+}
+
+/* Calm focus fade-in */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
