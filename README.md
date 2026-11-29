@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-Mở trình duyệt tại `http://localhost:3000` là có thể học từ vựng, nghe phát âm, luyện giao tiếp AI và thi thử HSK ngay lập tức (tùy chọn nâng cao: đặt `GEMINI_API_KEY` trong `.env.local` nếu muốn kết nối thêm mô hình đám mây Gemini).
+Mở trình duyệt tại `http://localhost:3000` để học từ vựng, nghe phát âm, luyện giao tiếp và thi thử HSK. Chấm phát âm từ bản thu cần `GEMINI_API_KEY` trong `.env.local` hoặc khóa cá nhân trong phần cài đặt; khi chưa kết nối được Gemini, ứng dụng sẽ không đưa ra điểm phát âm giả. Các chức năng đối chiếu văn bản được ghi rõ là không đánh giá giọng nói.
 
 ## Kiểm thử & Build
 

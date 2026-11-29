@@ -13,7 +13,7 @@ interface PronunciationResult {
   transcript: string;
   syllableNotes: string[];
   suggestion: string;
-  mode?: string;
+  mode?: "gemini-ai" | "text-check";
 }
 
 interface AcousticStats {
@@ -215,7 +215,9 @@ export function PronunciationGrader({
       }
 
       setResult(data);
-      savePronunciationScore(selectedWord.id, data.overallScore);
+      if (audioBlob && data.mode === "gemini-ai") {
+        savePronunciationScore(selectedWord.id, data.overallScore);
+      }
     } catch {
       setErrorMsg("Lỗi kết nối máy chủ khi gửi bản thu âm.");
     } finally {
@@ -490,7 +492,7 @@ export function PronunciationGrader({
 
           <div className="flex items-center gap-2">
             <span className="rounded-full border border-[var(--jade)]/30 bg-[var(--jade-soft)] px-3 py-1 text-[11px] font-medium text-[var(--jade)]">
-              AI Chấm Thanh Điệu Tích Hợp Sẵn
+              Chấm thanh điệu từ bản thu cần khóa Gemini
             </span>
             {bestScore !== undefined && (
               <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -648,7 +650,9 @@ export function PronunciationGrader({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-[var(--jade)]">
-                  Đánh giá phát âm & Thanh điệu AI
+                  {result.mode === "text-check"
+                    ? "Đối chiếu chữ / Pinyin (không chấm giọng)"
+                    : "Đánh giá phát âm & Thanh điệu AI"}
                 </span>
                 <p className="mt-0.5 text-xs text-[var(--fg-muted)]">
                   Âm nhận diện:{" "}
@@ -665,12 +669,15 @@ export function PronunciationGrader({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { label: "Thanh điệu (1–4)", score: result.toneScore },
-                { label: "Thanh mẫu & Vận mẫu", score: result.pronunciationScore },
-                { label: "Độ trôi chảy", score: result.fluencyScore },
-              ].map((metric) => (
+            <div className={`grid gap-3 ${result.mode === "text-check" ? "grid-cols-1" : "grid-cols-3"}`}>
+              {(result.mode === "text-check"
+                ? [{ label: "Độ khớp văn bản (không phải điểm phát âm)", score: result.overallScore }]
+                : [
+                    { label: "Thanh điệu (1–4)", score: result.toneScore },
+                    { label: "Thanh mẫu & Vận mẫu", score: result.pronunciationScore },
+                    { label: "Độ trôi chảy", score: result.fluencyScore },
+                  ]
+              ).map((metric) => (
                 <div
                   key={metric.label}
                   className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-3 text-center"
@@ -684,6 +691,12 @@ export function PronunciationGrader({
                 </div>
               ))}
             </div>
+
+            {result.mode === "text-check" && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-[var(--fg)]">
+                Đây là đối chiếu văn bản, không đo được cách anh phát âm hoặc thanh điệu. Điểm này không được lưu vào hồ sơ luyện nói.
+              </div>
+            )}
 
             {result.syllableNotes.length > 0 && (
               <ul className="space-y-1 text-xs text-[var(--fg-muted)]">

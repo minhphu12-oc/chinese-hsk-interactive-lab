@@ -236,7 +236,7 @@ export function SiteHeader() {
 
             <div className="mt-5 space-y-4">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                <strong>✦ AI đã tích hợp sẵn — mở web là dùng ngay!</strong> Trợ giảng Hán ngữ, Luyện hội thoại AI và Chấm điểm phát âm / viết câu hoạt động tự động mà không cần nhập khóa API.
+                <strong>✦ Một số công cụ học dùng được ngay.</strong> Chấm phát âm từ bản thu cần kết nối Gemini; nếu chưa có khóa, hệ thống sẽ không cho điểm để tránh đánh giá sai. Khóa cá nhân được lưu riêng trên trình duyệt này.
               </div>
 
               <div>
@@ -279,7 +279,7 @@ export function SiteHeader() {
                       type="password"
                       value={keyDraft}
                       onChange={(e) => setKeyDraft(e.target.value)}
-                      placeholder="AIzaSy... (không bắt buộc — AI mặc định đã bật sẵn)"
+                      placeholder="AIzaSy... (khóa Gemini cá nhân, nếu có)"
                       className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[var(--vermilion)]"
                     />
                     <button

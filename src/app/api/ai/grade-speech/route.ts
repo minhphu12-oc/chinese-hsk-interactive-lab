@@ -46,7 +46,7 @@ function evaluateMandarinPronunciation(body: SpeechGradeBody) {
           ...sandhiNotes.slice(0, 2),
         ],
         suggestion: `Tín hiệu âm thanh thu được khá nhỏ. Hãy đưa micro lại gần hơn và đọc to, rõ từng âm tiết của «${targetZh}» (${targetPinyin}) nhé!`,
-        mode: "local-coach" as const,
+        mode: "text-check" as const,
       };
     }
 
@@ -86,7 +86,7 @@ function evaluateMandarinPronunciation(body: SpeechGradeBody) {
             ]),
       ],
       suggestion: `Nhịp độ thu âm (${audioInfo.estimatedDurationSec > 0 ? `~${audioInfo.estimatedDurationSec}s` : "ổn định"}) rất hợp lý! Hãy nghe đối chiếu bản thu của bạn với giọng mẫu 1.0x và 0.7x của «${targetZh}» (${targetPinyin}) để tinh chỉnh độ nảy thanh điệu.`,
-      mode: "local-coach" as const,
+      mode: "text-check" as const,
     };
   }
 
@@ -211,7 +211,7 @@ function evaluateMandarinPronunciation(body: SpeechGradeBody) {
     transcript,
     syllableNotes,
     suggestion,
-    mode: "local-coach" as const,
+    mode: "text-check" as const,
   };
 }
 
@@ -225,9 +225,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey = resolveGeminiApiKey(request);
-    if (!apiKey || !body.audioBase64) {
+    // Typed text can be compared locally, but it cannot measure spoken tones.
+    if (!body.audioBase64) {
+      if (!body.clientTranscript?.trim()) {
+        return NextResponse.json(
+          { error: "Chưa có câu chữ để đối chiếu." },
+          { status: 400 },
+        );
+      }
       return NextResponse.json(evaluateMandarinPronunciation(body));
+    }
+
+    const apiKey = resolveGeminiApiKey(request);
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          error:
+            "Chưa cấu hình khóa Gemini để chấm âm thanh. Hệ thống không thể chấm thanh điệu chỉ từ thời lượng bản thu, nên chưa ghi nhận điểm. Anh có thể thêm khóa Gemini trong mục Sao lưu → Nâng cao.",
+        },
+        { status: 503 },
+      );
     }
 
     try {
@@ -237,7 +254,9 @@ export async function POST(request: Request) {
       const prompt = [
         `Hãy nghe đoạn thu âm người Việt tập nói tiếng Trung (HSK ${body.hskLevel ?? 1}).`,
         `Câu/từ mục tiêu: "${body.targetZh}" (Pinyin: ${body.targetPinyin}, nghĩa: ${body.targetMeaning}).`,
-        "Chấm điểm nghiêm túc nhưng khích lệ về Thanh điệu (1-4, biến điệu 3+3/不/一 và thanh nhẹ), Thanh mẫu/Vận mẫu và Độ trôi chảy.",
+        "Trước tiên hãy phiên âm CHÍNH XÁC âm thanh người học thực sự đã nói; không được đoán theo câu mục tiêu. So sánh bản phiên âm đó với câu mục tiêu và phạt nặng nếu sai chữ, thiếu âm hoặc nói ngôn ngữ khác.",
+        "Chấm nghiêm túc nhưng khích lệ: chỉ cho từ 90 điểm khi mọi âm tiết dễ hiểu và thanh điệu gần chuẩn; 75–89 khi phần lớn đúng nhưng còn lỗi nhỏ; 50–74 khi có lỗi rõ về âm hoặc thanh; dưới 50 khi nói sai phần lớn, khó hiểu hoặc không nói tiếng Trung. Không bao giờ suy ra người học phát âm đúng chỉ vì nghe thấy tiếng nói hoặc bản ghi đủ dài.",
+        "Đánh giá thanh điệu từ chính cao độ trong âm thanh, gồm biến điệu 3+3/不/一 và thanh nhẹ. Nếu không nghe rõ hoặc không chắc, hãy hạ điểm, nói rõ giới hạn trong nhận xét và không tự điền câu mục tiêu làm transcript.",
         "Trả về đúng định dạng JSON theo schema yêu cầu bằng tiếng Việt.",
       ].join(" ");
 
@@ -291,16 +310,38 @@ export async function POST(request: Request) {
           syllableNotes: string[];
           suggestion: string;
         };
+        if (
+          !parsed.transcript?.trim() ||
+          !Array.isArray(parsed.syllableNotes) ||
+          !Number.isFinite(parsed.overallScore) ||
+          !Number.isFinite(parsed.toneScore) ||
+          !Number.isFinite(parsed.pronunciationScore) ||
+          !Number.isFinite(parsed.fluencyScore)
+        ) {
+          return NextResponse.json(
+            { error: "AI chưa nghe rõ để chấm bản thu này. Hãy thu lại gần micro hơn; điểm chưa được lưu." },
+            { status: 422 },
+          );
+        }
         return NextResponse.json({
           ...parsed,
+          overallScore: Math.max(0, Math.min(100, Math.round(parsed.overallScore))),
+          toneScore: Math.max(0, Math.min(100, Math.round(parsed.toneScore))),
+          pronunciationScore: Math.max(0, Math.min(100, Math.round(parsed.pronunciationScore))),
+          fluencyScore: Math.max(0, Math.min(100, Math.round(parsed.fluencyScore))),
           mode: "gemini-ai",
         });
       }
+      return NextResponse.json(
+        { error: "AI chưa trả kết quả chấm âm thanh hợp lệ. Điểm chưa được lưu; anh thử thu lại sau nhé." },
+        { status: 502 },
+      );
     } catch {
-      // Fallback cleanly if audio codec or upstream call fails
+      return NextResponse.json(
+        { error: "AI không chấm được bản thu lúc này. Điểm chưa được lưu; hãy kiểm tra khóa Gemini hoặc thử lại sau." },
+        { status: 502 },
+      );
     }
-
-    return NextResponse.json(evaluateMandarinPronunciation(body));
   } catch {
     return NextResponse.json(
       { error: "Lỗi xử lý chấm điểm phát âm." },
