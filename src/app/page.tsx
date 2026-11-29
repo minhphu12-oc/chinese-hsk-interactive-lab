@@ -46,7 +46,6 @@ export default function HomePage() {
     (c) => c.mastered,
   ).length;
   const examHistory = progress.examHistory ?? [];
-  const completedScenarios = progress.completedScenarios ?? [];
   const bestExamScore =
     examHistory.length > 0
       ? Math.max(...examHistory.map((a) => a.totalScore))
@@ -73,7 +72,7 @@ export default function HomePage() {
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-[var(--fg-muted)]">
-            Kết hợp bảng từ vựng Hán Việt hệ thống, giọng đọc Neural TTS tự nhiên 2 tốc độ, luyện viết trên ô chữ Mễ (米字格), phòng giao tiếp nhập vai AI, thi thử HSK 3 kỹ năng và thuật toán lặp lại ngắt quãng SM-2. Tạo tài khoản bằng tên đăng nhập để đồng bộ tiến độ giữa các thiết bị.
+            Kết hợp bảng từ vựng Hán Việt hệ thống, giọng đọc tiếng Trung 2 tốc độ, luyện viết trên ô chữ Mễ (米字格), thi thử HSK 3 kỹ năng và thuật toán lặp lại ngắt quãng SM-2. Tạo tài khoản bằng tên đăng nhập để đồng bộ tiến độ giữa các thiết bị.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -83,12 +82,6 @@ export default function HomePage() {
             >
               <span>Bắt đầu Phòng học HSK 1</span>
               <span>→</span>
-            </Link>
-            <Link
-              href="/speaking"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
-            >
-              <span>🎙 Luyện nói AI</span>
             </Link>
             <Link
               href="/mock-exam"
@@ -275,53 +268,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Quick-Entry Feature Cards: AI Speaking Studio & Official HSK Mock Exam */}
-      <section className="grid gap-6 md:grid-cols-2">
-        <Link
-          href="/speaking"
-          className="surface-card surface-card-hover group relative overflow-hidden rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5"
-        >
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                <span>🎙 AI Tích hợp sẵn · Mở web dùng ngay</span>
-              </span>
-              <span className="text-xs font-medium text-[var(--fg-muted)]">
-                Đã hoàn thành{" "}
-                <strong className="text-[var(--jade)]">
-                  {completedScenarios.length}/6
-                </strong>{" "}
-                bối cảnh
-              </span>
-            </div>
-
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl group-hover:text-[var(--jade)] transition">
-              Phòng Luyện Giao Tiếp & Phản Xạ Nói AI
-            </h2>
-
-            <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
-              Nhập vai hội thoại thực tế từ HSK 1 → HSK 6 (làm quen tại Bắc Kinh, gọi món Trung Hoa, mua vé tàu cao tốc, phỏng vấn công nghệ, tranh biện văn hóa). Tự động phát giọng đọc bản xứ, thu âm trực tiếp chấm điểm thanh điệu & sửa ngữ pháp từng lượt nói.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-xs">
-            <div className="flex flex-wrap gap-1.5 text-[var(--fg-muted)]">
-              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
-                认识新朋友
-              </span>
-              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
-                在餐厅点菜
-              </span>
-              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
-                职场面试
-              </span>
-            </div>
-            <span className="font-semibold text-[var(--jade)] group-hover:translate-x-0.5 transition">
-              Vào phòng hội thoại AI →
-            </span>
-          </div>
-        </Link>
-
+      {/* Quick entry to the HSK mock exam */}
+      <section className="mx-auto grid w-full max-w-3xl gap-6">
         <Link
           href="/mock-exam"
           className="surface-card surface-card-hover group relative overflow-hidden rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5"
@@ -468,12 +416,6 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <Link
-                href="/speaking"
-                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs font-medium transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
-              >
-                🎙 Luyện nói {activeLevelMeta.code}
-              </Link>
               <Link
                 href={`/mock-exam?level=${selectedLevel}`}
                 className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs font-medium transition hover:border-[var(--vermilion)] hover:text-[var(--vermilion)]"

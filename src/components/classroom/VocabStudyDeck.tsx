@@ -9,7 +9,6 @@ import { AudioButton } from "@/components/audio/AudioButton";
 interface VocabStudyDeckProps {
   words: VocabWord[];
   onSelectWordForWriting?: (word: VocabWord) => void;
-  onSelectWordForSpeech?: (word: VocabWord) => void;
 }
 
 const SRS_BUTTONS: {
@@ -51,7 +50,6 @@ const SRS_BUTTONS: {
 export function VocabStudyDeck({
   words,
   onSelectWordForWriting,
-  onSelectWordForSpeech,
 }: VocabStudyDeckProps) {
   const { progress, reviewWord, toggleBookmark } = useProgress();
   const [viewMode, setViewMode] = useState<"both" | "flashcard" | "table">("both");
@@ -278,7 +276,7 @@ export function VocabStudyDeck({
               Bảng Từ Vựng Theo Lộ Trình ({filteredWords.length} từ)
             </h3>
             <span className="text-xs text-[var(--fg-muted)]">
-              Bấm nghe Audio, luyện nét hoặc chấm phát âm từng từ
+              Bấm nghe audio hoặc luyện nét viết từng từ
             </span>
           </div>
 
@@ -287,7 +285,6 @@ export function VocabStudyDeck({
               const srs = progress.srsCards[word.id];
               const saved = progress.bookmarkedWordIds.includes(word.id);
               const wrote = progress.writingMasteredIds.includes(word.id);
-              const speechBest = progress.pronunciationScores[word.id];
 
               return (
                 <div
@@ -332,11 +329,6 @@ export function VocabStudyDeck({
                           Đã viết nét
                         </span>
                       )}
-                      {speechBest !== undefined && (
-                        <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:text-violet-300">
-                          Phát âm: {speechBest}đ
-                        </span>
-                      )}
                     </div>
                     <p className="text-xs text-[var(--fg-muted)]">
                       <span className="font-hanzi text-sm text-[var(--fg)] mr-1.5">
@@ -357,15 +349,6 @@ export function VocabStudyDeck({
                         className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs text-[var(--fg-muted)] transition hover:border-[var(--jade)] hover:text-[var(--fg)]"
                       >
                         ✎ Luyện chữ
-                      </button>
-                    )}
-                    {onSelectWordForSpeech && (
-                      <button
-                        type="button"
-                        onClick={() => onSelectWordForSpeech(word)}
-                        className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs text-[var(--fg-muted)] transition hover:border-[var(--vermilion)] hover:text-[var(--fg)]"
-                      >
-                        🎙 Chấm nói
                       </button>
                     )}
                     <button

@@ -48,12 +48,10 @@ interface ProgressContextValue {
   reviewWord: (wordId: string, quality: SrsQuality) => void;
   toggleBookmark: (wordId: string) => void;
   markWritingMastered: (wordId: string) => void;
-  savePronunciationScore: (wordId: string, score: number) => void;
   saveSentenceNote: (note: Omit<SavedSentenceNote, "id" | "createdAt">) => void;
   saveExamAttempt: (
     attempt: Omit<ExamAttemptRecord, "id" | "completedAt">,
   ) => void;
-  markScenarioCompleted: (scenarioId: string) => void;
   setDailyGoal: (goal: number) => void;
   resetAllProgress: () => void;
 }
@@ -392,27 +390,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const savePronunciationScore = useCallback(
-    (wordId: string, score: number) => {
-      setProgress((prev) => {
-        const now = new Date();
-        const withStreak = recordStudyActivity(prev, 2, now);
-        const best = Math.max(
-          withStreak.pronunciationScores[wordId] ?? 0,
-          Math.round(score),
-        );
-        return {
-          ...withStreak,
-          pronunciationScores: {
-            ...withStreak.pronunciationScores,
-            [wordId]: best,
-          },
-        };
-      });
-    },
-    [],
-  );
-
   const saveSentenceNote = useCallback(
     (note: Omit<SavedSentenceNote, "id" | "createdAt">) => {
       setProgress((prev) => {
@@ -450,21 +427,6 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     },
     [],
   );
-
-  const markScenarioCompleted = useCallback((scenarioId: string) => {
-    setProgress((prev) => {
-      const now = new Date();
-      const withStreak = recordStudyActivity(prev, 2, now);
-      const existing = withStreak.completedScenarios ?? [];
-      const completedScenarios = existing.includes(scenarioId)
-        ? existing
-        : [...existing, scenarioId];
-      return {
-        ...withStreak,
-        completedScenarios,
-      };
-    });
-  }, []);
 
   const setDailyGoal = useCallback((goal: number) => {
     const safeGoal = Math.min(100, Math.max(5, Math.round(goal)));
@@ -508,10 +470,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       reviewWord,
       toggleBookmark,
       markWritingMastered,
-      savePronunciationScore,
       saveSentenceNote,
       saveExamAttempt,
-      markScenarioCompleted,
       setDailyGoal,
       resetAllProgress,
     }),
@@ -533,10 +493,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       reviewWord,
       toggleBookmark,
       markWritingMastered,
-      savePronunciationScore,
       saveSentenceNote,
       saveExamAttempt,
-      markScenarioCompleted,
       setDailyGoal,
       resetAllProgress,
     ],

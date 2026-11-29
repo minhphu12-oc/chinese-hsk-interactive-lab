@@ -6,12 +6,11 @@ import type { HskLesson, HskLevelMeta, VocabWord } from "@/data/hsk";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { VocabStudyDeck } from "./VocabStudyDeck";
 import { HanziWriterPad } from "@/components/writing/HanziWriterPad";
-import { PronunciationGrader } from "@/components/ai/PronunciationGrader";
 import { VocabQuizAndBuilder } from "./VocabQuizAndBuilder";
 import { AiTutorPanel } from "@/components/ai/AiTutorPanel";
 import { AudioButton } from "@/components/audio/AudioButton";
 
-type ClassroomTab = "vocab" | "writing" | "speech" | "quiz" | "tutor";
+type ClassroomTab = "vocab" | "writing" | "quiz" | "tutor";
 
 interface LessonClassroomClientProps {
   lesson: HskLesson;
@@ -37,7 +36,6 @@ export function LessonClassroomClient({
   const tabs: { id: ClassroomTab; label: string; icon: string }[] = [
     { id: "vocab", label: "Từ vựng & Audio", icon: "📖" },
     { id: "writing", label: "Luyện chữ Hán", icon: "✍️" },
-    { id: "speech", label: "Chấm phát âm AI", icon: "🎙" },
     { id: "quiz", label: "Kiểm tra & Đặt câu", icon: "🎯" },
     { id: "tutor", label: "Hỏi đáp AI", icon: "✦" },
   ];
@@ -82,13 +80,6 @@ export function LessonClassroomClient({
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link
-              href="/speaking"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
-            >
-              <span aria-hidden="true">🎙</span>
-              <span>Luyện hội thoại AI {levelMeta.code}</span>
-            </Link>
-            <Link
               href={`/mock-exam?level=${lesson.hskLevel}`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--vermilion)] hover:text-[var(--vermilion)]"
             >
@@ -98,7 +89,7 @@ export function LessonClassroomClient({
           </div>
         </div>
 
-        {/* 5 Interactive Mode Tabs */}
+        {/* Interactive Mode Tabs */}
         <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--border)] pt-5">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -129,10 +120,6 @@ export function LessonClassroomClient({
             onSelectWordForWriting={(word) => {
               setSelectedWord(word);
               setActiveTab("writing");
-            }}
-            onSelectWordForSpeech={(word) => {
-              setSelectedWord(word);
-              setActiveTab("speech");
             }}
           />
 
@@ -230,26 +217,14 @@ export function LessonClassroomClient({
         </div>
       )}
 
-      {/* Tab 3: AI Speech & Tone Pronunciation Grader */}
-      {activeTab === "speech" && (
-        <div className="animate-fade-up">
-          <PronunciationGrader
-            key={selectedWord.id}
-            words={lesson.words}
-            selectedWord={selectedWord}
-            onSelectWord={setSelectedWord}
-          />
-        </div>
-      )}
-
-      {/* Tab 4: Vocabulary Quiz & AI Sentence Builder */}
+      {/* Tab 3: Vocabulary Quiz & AI Sentence Builder */}
       {activeTab === "quiz" && (
         <div className="animate-fade-up">
           <VocabQuizAndBuilder words={lesson.words} />
         </div>
       )}
 
-      {/* Tab 5: Contextual AI Tutor Q&A */}
+      {/* Tab 4: Contextual AI Tutor Q&A */}
       {activeTab === "tutor" && (
         <div className="animate-fade-up">
           <AiTutorPanel lesson={lesson} />
@@ -270,12 +245,6 @@ export function LessonClassroomClient({
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/speaking"
-            className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
-          >
-            🎙 Thực hành giao tiếp AI {levelMeta.code}
-          </Link>
           <Link
             href={`/mock-exam?level=${lesson.hskLevel}`}
             className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium transition hover:border-[var(--vermilion)] hover:text-[var(--vermilion)]"

@@ -1,42 +1,73 @@
-# Hán Ngữ Lab (汉语实验室) — Lộ Trình Tự Học Tiếng Trung HSK 1 → HSK 6
+# Hán Ngữ Lab (汉语实验室)
 
-## Dùng trực tiếp trên web
+> Không gian tự học tiếng Trung từ HSK 1 đến HSK 6: học từ vựng, nghe phát âm, luyện viết chữ Hán và theo dõi tiến độ.
 
-🌐 **[Mở Hán Ngữ Lab](https://chinese-hsk-interactive-lab.vercel.app)** — không cần cài đặt.
+🌐 **Dùng thử trực tiếp:** [chinese-hsk-interactive-lab.vercel.app](https://chinese-hsk-interactive-lab.vercel.app/)
 
-Tiến độ học được lưu trong tài khoản để bạn tiếp tục trên thiết bị khác; khi chưa đăng nhập, dữ liệu vẫn được lưu trên trình duyệt hiện tại.
+Ứng dụng chạy trên trình duyệt, không cần cài đặt. Có thể học ngay; tạo tài khoản bằng tên đăng nhập để đồng bộ tiến độ qua các thiết bị khi máy chủ đã cấu hình cơ sở dữ liệu.
 
-Ứng dụng web tự học tiếng Trung thiết kế theo phong cách tối giản, tập trung cao độ, tích hợp đầy đủ lộ trình từ **HSK 1 đến HSK 6**, giọng đọc **Neural Mandarin TTS** 2 tốc độ, luyện viết nét chữ Hán trên ô chữ Mễ (米字格), **Phòng Luyện Giao Tiếp AI (Zero-Setup)**, **Phòng Thi Thử HSK Chuẩn Quốc Tế 3 Kỹ Năng**, thuật toán lặp lại ngắt quãng **SM-2** và giữ chuỗi **Daily Streak**.
+## Tính năng
 
-## Tính năng nổi bật
+- **Lộ trình HSK 1–6:** bài học theo chủ đề với chữ Hán, pinyin, nghĩa tiếng Việt, từ loại, bộ thủ, ghi chú ngữ pháp và câu ví dụ.
+- **Nghe tiếng Trung:** phát âm từ vựng và câu ví dụ bằng nút nghe; có tốc độ thường và chậm (1.0x, 0.7x). Phần nghe hiểu cũng có trong bài thi thử HSK.
+- **Luyện viết:** xem thứ tự nét chữ Hán và thực hành viết trên ô chữ Mễ (米字格).
+- **Ôn tập SRS:** lịch ôn lặp lại ngắt quãng, từ đến hạn, mục tiêu hằng ngày, chuỗi học tập và biểu đồ hoạt động.
+- **Bài tập từ vựng:** ôn nghĩa, luyện đặt câu và lưu câu đã làm vào sổ tay.
+- **Thi thử HSK:** đề cho cấp độ 1–6 gồm nghe hiểu, đọc hiểu và phần viết; xem kết quả, giải thích và lịch sử bài thi.
+- **Trợ lý AI:** hỏi đáp trong bài học, hỗ trợ bài tập câu và một số nội dung bài thi. Các tính năng AI cần khóa Gemini của máy chủ hoặc khóa riêng do người dùng cung cấp trong ứng dụng.
+- **Tài khoản tên đăng nhập:** lưu và đồng bộ tiến độ học giữa các thiết bị nếu đã cấu hình Neon Postgres.
 
-- **Lộ trình 6 cấp độ HSK 1 → HSK 6:** Đầy đủ 150 từ HSK 1 (10 bài học chủ đề) cùng hệ thống bài học thực hành chuyên sâu cho HSK 2, HSK 3, HSK 4, HSK 5 và HSK 6 kèm Pinyin, Âm Hán Việt, Từ loại, Bộ thủ, Mẹo chiết tự, Câu ví dụ song ngữ và Điểm ngữ pháp.
-- **Giọng đọc Neural Mandarin TTS 2 tốc độ (`1.0x` & `0.7x` qua `/api/tts`):** Truyền phát trực tiếp âm thanh tiếng Trung phổ thông tự nhiên (`audio/mpeg`) kết hợp bộ đệm LRU tốc độ cao (< 5ms cho từ lặp lại), hoạt động ổn định trên mọi trình duyệt kể cả khi máy tính không cài đặt gói giọng đọc `zh-CN`.
-- **Phòng Luyện Giao Tiếp & Phản Xạ Nói AI (`/speaking` — Mở web dùng ngay):**
-  - 6 bối cảnh đóng vai thực tế trải dài từ **HSK 1 → HSK 6** (*Làm quen ở Bắc Kinh, Gọi món Trung Hoa, Tàu cao tốc & Du lịch, Phỏng vấn công nghệ, Cân bằng kỷ nguyên số, Tranh biện văn hóa & Thành ngữ*).
-  - Tự động phát giọng đối thoại của AI, thu âm trực tiếp kèm biểu đồ sóng âm Web Audio API, chấm điểm phát âm & biến điệu (`3+3`, `一`, `不`), sửa câu tự nhiên và gợi ý 3 hướng trả lời tiếp theo.
-- **Phòng Thi Thử HSK Chuẩn Quốc Tế 3 Kỹ Năng (`/mock-exam`):**
-  - Đề thi mô phỏng cấu trúc Hanban đầy đủ cho cả **6 cấp độ HSK 1 → HSK 6** bấm giờ thực tế: **一、听力 (Nghe hiểu — 100đ)** · **二、阅读 (Đọc hiểu — 100đ)** · **三、书写 (Sắp xếp từ `连词成句` & Viết câu chấm điểm AI — 100đ)**.
-  - Xuất phiếu báo điểm chính thức **HSK 成绩报告单** trên thang 300 điểm (Đạt ≥ 180), xem lại đáp án từng câu kèm giải thích ngữ pháp tiếng Việt và lưu lịch sử thi vĩnh viễn vào Sổ tay.
-- **Phòng luyện viết chữ Hán (`HanziWriter`):** Xem hoạt ảnh thứ tự nét bút chuẩn (đánh dấu màu đỏ chu sa cho bộ thủ) và tự tô/viết kiểm tra trực tiếp trên lưới ô chữ Mễ.
-- **Hệ thống AI Tích hợp sẵn 100% (Zero-Setup):**
-  - Toàn bộ tính năng **Hội thoại nhập vai (`/api/ai/speaking-partner`)**, **Hỏi đáp Ngữ pháp (`/api/ai/chat`)**, **Chấm phát âm (`/api/ai/grade-speech`)** và **Chấm đặt câu (`/api/ai/grade-vocab`)** hoạt động ngay lập tức khi mở web mà không yêu cầu người dùng nhập API Key (tự động nâng cấp lên `@google/genai` nếu máy chủ có cấu hình `GEMINI_API_KEY`).
-- **Tài khoản và đồng bộ tiến độ:** Có thể tạo tài khoản hoặc đăng nhập chỉ bằng tên để lưu từ vựng SRS, chuỗi Streak, sổ tay và lịch sử thi trên máy chủ, rồi tiếp tục học ở thiết bị khác. Không có mật khẩu: ai biết tên đăng nhập có thể vào tài khoản đó. Khi chưa cấu hình `DATABASE_URL`, tiến độ vẫn được lưu trên trình duyệt hiện tại.
+Ứng dụng hiện tập trung vào nghe mẫu và nghe hiểu; không có thu âm, chấm phát âm hay hội thoại luyện nói.
 
-## Khởi chạy trên máy cá nhân
+## Tài khoản và dữ liệu
+
+Đăng nhập chỉ cần tên người dùng, không có mật khẩu. Vì vậy, bất kỳ ai biết tên đều có thể truy cập tài khoản đó; không dùng tên chứa thông tin riêng tư hoặc nội dung cần bảo vệ. Tiến độ được lưu cục bộ trên trình duyệt và đồng bộ lên máy chủ khi `DATABASE_URL` được cấu hình.
+
+Các yêu cầu đến tính năng AI gửi nội dung cần xử lý tới Gemini. Nếu dùng khóa AI do máy chủ cấu hình, khóa đó được giữ ở phía máy chủ; nếu nhập khóa cá nhân, khóa được lưu theo cơ chế cài đặt của ứng dụng trên thiết bị. Gemini có thể áp dụng điều khoản và giới hạn sử dụng riêng cho tài khoản/gói của người dùng.
+
+## Chạy trên máy cá nhân
+
+Yêu cầu Node.js phiên bản tương thích với Next.js 16 và npm.
 
 ```bash
+git clone https://github.com/minhphu12-oc/chinese-hsk-interactive-lab.git
+cd chinese-hsk-interactive-lab
 npm install
 npm run dev
 ```
 
-Mở trình duyệt tại `http://localhost:3000` để học từ vựng, nghe phát âm, luyện giao tiếp và thi thử HSK. Chấm phát âm từ bản thu cần `GEMINI_API_KEY` trong `.env.local` hoặc khóa cá nhân trong phần cài đặt; khi chưa kết nối được Gemini, ứng dụng sẽ không đưa ra điểm phát âm giả. Các chức năng đối chiếu văn bản được ghi rõ là không đánh giá giọng nói.
+Mở [http://localhost:3000](http://localhost:3000).
 
-## Kiểm thử & Build
+### Cấu hình tùy chọn
+
+Tạo `.env.local` từ `.env.example`:
+
+```env
+GEMINI_API_KEY=
+DATABASE_URL=
+```
+
+- `GEMINI_API_KEY`: khóa Gemini phía máy chủ để bật các tính năng AI. Không đưa khóa thật lên GitHub hoặc mã giao diện công khai.
+- `DATABASE_URL`: chuỗi kết nối Neon Postgres để bật tài khoản và đồng bộ tiến độ. Nếu không cấu hình, tiến độ chỉ nằm trên trình duyệt hiện tại.
+
+## Build và các lệnh
 
 ```bash
-npm test
-npx tsc --noEmit
-npm run lint
-npm run build
+npm run dev       # chạy môi trường phát triển
+npm run build     # tạo bản production
+npm start         # chạy bản production đã build
+npm run lint      # kiểm tra quy tắc mã nguồn
+npm test          # chạy bộ kiểm thử Vitest
 ```
+
+## Công nghệ
+
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4
+- Neon Postgres cho tài khoản và đồng bộ tiến độ
+- Gemini API cho các tính năng AI tùy chọn
+- Triển khai trên Vercel
+
+## Repo
+
+[GitHub: minhphu12-oc/chinese-hsk-interactive-lab](https://github.com/minhphu12-oc/chinese-hsk-interactive-lab)

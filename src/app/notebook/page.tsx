@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { getWordById, type VocabWord } from "@/data/hsk";
-import { SPEAKING_SCENARIOS } from "@/data/speaking-scenarios";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { AudioButton } from "@/components/audio/AudioButton";
 
@@ -29,7 +28,6 @@ export default function NotebookPage() {
     .filter((w): w is VocabWord => Boolean(w));
 
   const examHistory = progress.examHistory ?? [];
-  const completedScenarioIds = progress.completedScenarios ?? [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 space-y-10">
@@ -174,67 +172,6 @@ export default function NotebookPage() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </section>
-
-      {/* Completed AI Speaking Roleplay Scenarios */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">
-            Hội thoại Nhập vai AI đã hoàn thành ({completedScenarioIds.length}/{SPEAKING_SCENARIOS.length})
-          </h2>
-          <Link
-            href="/speaking"
-            className="text-xs font-semibold text-[var(--jade)] hover:underline"
-          >
-            + Luyện phản xạ nói AI →
-          </Link>
-        </div>
-
-        {completedScenarioIds.length === 0 ? (
-          <div className="surface-card rounded-2xl p-6 text-sm text-[var(--fg-muted)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p>
-              Chưa hoàn thành tình huống đóng vai giao tiếp AI nào. Hoàn tất tối thiểu 3 lượt đối thoại tiếng Trung tại Phòng Luyện Nói AI để lưu dấu ấn vào sổ tay!
-            </p>
-            <Link
-              href="/speaking"
-              className="shrink-0 rounded-full bg-[var(--jade)] px-4 py-2 text-xs font-semibold text-white text-center"
-            >
-              Vào Phòng Luyện Nói →
-            </Link>
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {completedScenarioIds.map((scenarioId) => {
-              const meta = SPEAKING_SCENARIOS.find((s) => s.id === scenarioId);
-              return (
-                <Link
-                  key={scenarioId}
-                  href="/speaking"
-                  className="surface-card surface-card-hover rounded-2xl p-4 flex items-start justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                        {meta ? `HSK ${meta.hskLevel}` : "AI Roleplay"}
-                      </span>
-                      <span className="text-xs font-semibold text-[var(--jade)]">
-                        ✓ Đã hoàn thành
-                      </span>
-                    </div>
-                    <h3 className="mt-2 text-sm font-semibold">
-                      {meta ? meta.title : scenarioId}
-                    </h3>
-                    {meta && (
-                      <p className="mt-0.5 font-hanzi text-xs text-[var(--fg-muted)]">
-                        {meta.titleZh} · {meta.titlePinyin}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              );
-            })}
           </div>
         )}
       </section>

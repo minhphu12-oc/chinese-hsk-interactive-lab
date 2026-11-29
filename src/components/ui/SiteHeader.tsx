@@ -35,7 +35,6 @@ export function SiteHeader() {
 
   const navItems = [
     { href: "/", label: "Lộ trình HSK 1–6" },
-    { href: "/speaking", label: "Luyện nói AI" },
     { href: "/mock-exam", label: "Thi thử HSK" },
     {
       href: "/review",
