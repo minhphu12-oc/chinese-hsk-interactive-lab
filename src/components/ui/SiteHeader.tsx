@@ -59,6 +59,8 @@ export function SiteHeader() {
 
   const navItems = [
     { href: "/", label: "Lộ trình HSK 1–6" },
+    { href: "/speaking", label: "Luyện nói AI" },
+    { href: "/mock-exam", label: "Thi thử HSK" },
     {
       href: "/review",
       label: "Ôn tập SRS",
@@ -66,7 +68,7 @@ export function SiteHeader() {
     },
     {
       href: "/notebook",
-      label: "Sổ tay đã lưu",
+      label: "Sổ tay",
       badge:
         progress.bookmarkedWordIds.length > 0
           ? progress.bookmarkedWordIds.length
@@ -151,13 +153,13 @@ export function SiteHeader() {
               <span>{progress.streak.current} ngày</span>
             </Link>
 
-            {/* AI Key & Backup Settings Button */}
+            {/* Durable Backup & Advanced Settings Button */}
             <button
               type="button"
               onClick={openModal}
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--fg-muted)] transition hover:border-[var(--vermilion)] hover:text-[var(--fg)]"
             >
-              <span>⚙ AI & Sao lưu</span>
+              <span>💾 Sao lưu</span>
             </button>
 
             <ThemeToggle />
@@ -165,7 +167,7 @@ export function SiteHeader() {
         </div>
 
         {/* Mobile quick nav */}
-        <div className="flex items-center gap-1 border-t border-[var(--border)] px-4 py-1.5 md:hidden">
+        <div className="flex items-center gap-1 overflow-x-auto border-t border-[var(--border)] px-4 py-1.5 whitespace-nowrap md:hidden">
           {navItems.map((item) => {
             const active =
               item.href === "/"
@@ -193,7 +195,7 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Settings & Durable Backup Modal */}
+      {/* Durable Backup & Optional Advanced Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
@@ -206,10 +208,10 @@ export function SiteHeader() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">
-                  Cấu hình AI Gemini & Sao lưu Dữ liệu
+                  Sao lưu & Đồng bộ Tiến độ Học tập
                 </h2>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">
-                  Tiến độ học, chuỗi Streak và sổ tay của bạn luôn tự động đồng bộ kép (Trình duyệt + Đĩa máy chủ).
+                  Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay của bạn luôn tự động đồng bộ kép (Trình duyệt + Đĩa máy chủ).
                 </p>
               </div>
               <button
@@ -222,32 +224,11 @@ export function SiteHeader() {
             </div>
 
             <div className="mt-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
-                  Gemini API Key (Tùy chọn — dùng cho Hỏi đáp AI & Chấm phát âm)
-                </label>
-                <div className="mt-1.5 flex gap-2">
-                  <input
-                    type="password"
-                    value={keyDraft}
-                    onChange={(e) => setKeyDraft(e.target.value)}
-                    placeholder="AIzaSy... (bỏ trống nếu đã đặt trong .env.local)"
-                    className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[var(--vermilion)]"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSaveSettings}
-                    className="rounded-xl bg-[var(--vermilion)] px-4 py-2 text-sm font-medium text-white transition hover:opacity-95"
-                  >
-                    Lưu Key
-                  </button>
-                </div>
-                <p className="mt-1.5 text-[11px] text-[var(--fg-muted)]">
-                  Nếu chưa nhập API Key, hệ thống vẫn hoạt động mượt mà với chế độ Trợ giảng Ngữ pháp & Chấm điểm nội bộ.
-                </p>
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
+                <strong>✦ AI đã tích hợp sẵn — mở web là dùng ngay!</strong> Trợ giảng Hán ngữ, Luyện hội thoại AI và Chấm điểm phát âm / viết câu hoạt động tự động mà không cần nhập khóa API.
               </div>
 
-              <div className="border-t border-[var(--border)] pt-4">
+              <div>
                 <span className="block text-xs font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
                   Sao lưu & Khôi phục tệp JSON cá nhân
                 </span>
@@ -275,6 +256,34 @@ export function SiteHeader() {
                   />
                 </div>
               </div>
+
+              <details className="group border-t border-[var(--border)] pt-3">
+                <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]">
+                  <span>Nâng cao: Khóa Gemini riêng (không bắt buộc)</span>
+                  <span className="transition group-open:rotate-180">▾</span>
+                </summary>
+                <div className="mt-3 space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={keyDraft}
+                      onChange={(e) => setKeyDraft(e.target.value)}
+                      placeholder="AIzaSy... (không bắt buộc — AI mặc định đã bật sẵn)"
+                      className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[var(--vermilion)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSaveSettings}
+                      className="rounded-xl bg-[var(--vermilion)] px-4 py-2 text-sm font-medium text-white transition hover:opacity-95"
+                    >
+                      Lưu
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[var(--fg-muted)]">
+                    Chỉ dành cho người dùng muốn kết nối hạn mức khóa Gemini cá nhân riêng trên trình duyệt.
+                  </p>
+                </div>
+              </details>
 
               {statusMessage && (
                 <div className="rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">

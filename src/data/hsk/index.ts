@@ -4,6 +4,7 @@ import { HSK2_TO_6_LESSONS } from "./hsk2to6";
 import type { HskLesson, HskLevelMeta, HskLevelNumber, VocabWord } from "./types";
 
 export * from "./types";
+export * from "./mock-exams";
 
 export const HSK_LEVELS: HskLevelMeta[] = [
   {

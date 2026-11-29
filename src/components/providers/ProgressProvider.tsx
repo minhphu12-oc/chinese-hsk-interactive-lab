@@ -15,7 +15,9 @@ import {
   getDueWordIds,
   gradeSrsCard,
   mergeProgressSnapshots,
+  normalizeProgressSnapshot,
   recordStudyActivity,
+  type ExamAttemptRecord,
   type SavedSentenceNote,
   type SrsQuality,
   type UserStudyProgress,
@@ -38,6 +40,10 @@ interface ProgressContextValue {
   markWritingMastered: (wordId: string) => void;
   savePronunciationScore: (wordId: string, score: number) => void;
   saveSentenceNote: (note: Omit<SavedSentenceNote, "id" | "createdAt">) => void;
+  saveExamAttempt: (
+    attempt: Omit<ExamAttemptRecord, "id" | "completedAt">,
+  ) => void;
+  markScenarioCompleted: (scenarioId: string) => void;
   setDailyGoal: (goal: number) => void;
   exportBackupJson: () => string;
   importBackupJson: (rawJson: string) => { ok: boolean; message: string };
@@ -108,10 +114,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw) as UserStudyProgress;
+          const parsed = JSON.parse(raw) as Partial<UserStudyProgress>;
           if (parsed && parsed.srsCards) {
-            localSnapshot = parsed;
-            setProgress(parsed);
+            localSnapshot = normalizeProgressSnapshot(parsed);
+            setProgress(localSnapshot);
           }
         }
       } catch {
@@ -123,13 +129,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           const data = (await res.json()) as {
             ok: boolean;
-            progress?: UserStudyProgress;
+            progress?: Partial<UserStudyProgress>;
             hasDiskSnapshot?: boolean;
           };
           if (!cancelled && data.ok && data.progress) {
+            const remoteNorm = normalizeProgressSnapshot(data.progress);
             const merged = data.hasDiskSnapshot
-              ? mergeProgressSnapshots(localSnapshot, data.progress)
-              : (localSnapshot ?? data.progress);
+              ? mergeProgressSnapshots(localSnapshot, remoteNorm)
+              : (localSnapshot ?? remoteNorm);
             setProgress(merged);
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
             setSyncStatus("saved");
@@ -311,6 +318,40 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const saveExamAttempt = useCallback(
+    (attempt: Omit<ExamAttemptRecord, "id" | "completedAt">) => {
+      setProgress((prev) => {
+        const now = new Date();
+        const withStreak = recordStudyActivity(prev, 3, now);
+        const entry: ExamAttemptRecord = {
+          ...attempt,
+          id: `exam-${now.getTime()}-${Math.random().toString(36).slice(2, 7)}`,
+          completedAt: now.toISOString(),
+        };
+        return {
+          ...withStreak,
+          examHistory: [entry, ...(withStreak.examHistory ?? [])].slice(0, 100),
+        };
+      });
+    },
+    [],
+  );
+
+  const markScenarioCompleted = useCallback((scenarioId: string) => {
+    setProgress((prev) => {
+      const now = new Date();
+      const withStreak = recordStudyActivity(prev, 2, now);
+      const existing = withStreak.completedScenarios ?? [];
+      const completedScenarios = existing.includes(scenarioId)
+        ? existing
+        : [...existing, scenarioId];
+      return {
+        ...withStreak,
+        completedScenarios,
+      };
+    });
+  }, []);
+
   const setDailyGoal = useCallback((goal: number) => {
     const safeGoal = Math.min(100, Math.max(5, Math.round(goal)));
     setProgress((prev) => ({
@@ -387,6 +428,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       markWritingMastered,
       savePronunciationScore,
       saveSentenceNote,
+      saveExamAttempt,
+      markScenarioCompleted,
       setDailyGoal,
       exportBackupJson,
       importBackupJson,
@@ -406,6 +449,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       markWritingMastered,
       savePronunciationScore,
       saveSentenceNote,
+      saveExamAttempt,
+      markScenarioCompleted,
       setDailyGoal,
       exportBackupJson,
       importBackupJson,

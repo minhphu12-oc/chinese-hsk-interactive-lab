@@ -11,7 +11,10 @@ import {
   createInitialProgress,
   gradeSrsCard,
   mergeProgressSnapshots,
+  normalizeProgressSnapshot,
   recordStudyActivity,
+  type ExamAttemptRecord,
+  type UserStudyProgress,
 } from "@/lib/srs";
 
 describe("HSK 1 -> HSK 6 curriculum integrity", () => {
@@ -125,5 +128,83 @@ describe("SM-2 Spaced Repetition & Daily Streak engine", () => {
     );
     expect(merged.pronunciationScores["hsk1-001"]).toBe(94);
     expect(merged.pronunciationScores["hsk1-003"]).toBe(81);
+  });
+
+  it("normalizes older snapshots missing examHistory/completedScenarios and deduplicates exam attempts & scenarios", () => {
+    const legacySnapshot = {
+      version: 1,
+      updatedAt: "2026-05-01T08:00:00Z",
+      dailyGoalWords: 10,
+      streak: {
+        current: 2,
+        longest: 2,
+        lastActiveDate: "2026-05-01",
+        freezeTokens: 1,
+      },
+      activityByDate: { "2026-05-01": 4 },
+      srsCards: {},
+      bookmarkedWordIds: ["hsk1-001"],
+      writingMasteredIds: [],
+      pronunciationScores: {},
+      sentenceNotes: [],
+    } as Partial<UserStudyProgress>;
+
+    const normalized = normalizeProgressSnapshot(legacySnapshot);
+    expect(normalized.examHistory).toEqual([]);
+    expect(normalized.completedScenarios).toEqual([]);
+
+    const attempt1: ExamAttemptRecord = {
+      id: "exam-1",
+      hskLevel: 1,
+      listeningScore: 90,
+      readingScore: 85,
+      writingScore: 80,
+      totalScore: 255,
+      passed: true,
+      durationSeconds: 920,
+      completedAt: "2026-05-02T10:00:00Z",
+    };
+    const attempt2: ExamAttemptRecord = {
+      id: "exam-2",
+      hskLevel: 3,
+      listeningScore: 70,
+      readingScore: 65,
+      writingScore: 60,
+      totalScore: 195,
+      passed: true,
+      durationSeconds: 1450,
+      completedAt: "2026-05-03T11:30:00Z",
+    };
+
+    const newerSnapshot: UserStudyProgress = {
+      ...createInitialProgress(new Date("2026-05-03T12:00:00Z")),
+      examHistory: [attempt1, attempt2],
+      completedScenarios: ["hsk1-friends", "hsk2-restaurant"],
+    };
+
+    const mergedWithLegacy = mergeProgressSnapshots(
+      legacySnapshot,
+      newerSnapshot,
+    );
+    expect(mergedWithLegacy.examHistory).toHaveLength(2);
+    expect(mergedWithLegacy.examHistory[0].id).toBe("exam-2");
+    expect(mergedWithLegacy.completedScenarios).toEqual([
+      "hsk1-friends",
+      "hsk2-restaurant",
+    ]);
+
+    // Deduplicate overlapping exam IDs and scenarios
+    const duplicateLocal: UserStudyProgress = {
+      ...newerSnapshot,
+      examHistory: [attempt1],
+      completedScenarios: ["hsk2-restaurant", "hsk3-travel"],
+    };
+    const deduped = mergeProgressSnapshots(duplicateLocal, newerSnapshot);
+    expect(deduped.examHistory).toHaveLength(2);
+    expect(deduped.completedScenarios).toEqual([
+      "hsk1-friends",
+      "hsk2-restaurant",
+      "hsk3-travel",
+    ]);
   });
 });

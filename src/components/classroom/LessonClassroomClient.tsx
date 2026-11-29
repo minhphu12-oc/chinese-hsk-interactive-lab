@@ -79,6 +79,23 @@ export function LessonClassroomClient({
               ({lesson.titlePinyin}) — {lesson.summary}
             </p>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/speaking"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
+            >
+              <span aria-hidden="true">🎙</span>
+              <span>Luyện hội thoại AI {levelMeta.code}</span>
+            </Link>
+            <Link
+              href={`/mock-exam?level=${lesson.hskLevel}`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--fg)] transition hover:border-[var(--vermilion)] hover:text-[var(--vermilion)]"
+            >
+              <span aria-hidden="true">📝</span>
+              <span>Thi thử {levelMeta.code}</span>
+            </Link>
+          </div>
         </div>
 
         {/* 5 Interactive Mode Tabs */}
@@ -252,21 +269,35 @@ export function LessonClassroomClient({
           <span />
         )}
 
-        {nextLesson ? (
+        <div className="flex flex-wrap items-center gap-2">
           <Link
-            href={`/hsk/${nextLesson.hskLevel}/${nextLesson.slug}`}
-            className="rounded-full bg-[var(--vermilion)] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-95"
+            href="/speaking"
+            className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
           >
-            Bài tiếp theo: {nextLesson.title} →
+            🎙 Thực hành giao tiếp AI {levelMeta.code}
           </Link>
-        ) : (
           <Link
-            href="/#lo-trinh"
-            className="rounded-full bg-[var(--jade)] px-5 py-2.5 text-xs font-semibold text-white"
+            href={`/mock-exam?level=${lesson.hskLevel}`}
+            className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-medium transition hover:border-[var(--vermilion)] hover:text-[var(--vermilion)]"
           >
-            Hoàn thành cấp độ — Xem lộ trình tiếp theo →
+            📝 Phòng thi thử {levelMeta.code}
           </Link>
-        )}
+          {nextLesson ? (
+            <Link
+              href={`/hsk/${nextLesson.hskLevel}/${nextLesson.slug}`}
+              className="rounded-full bg-[var(--vermilion)] px-5 py-2.5 text-xs font-semibold text-white hover:opacity-95"
+            >
+              Bài tiếp theo: {nextLesson.title} →
+            </Link>
+          ) : (
+            <Link
+              href="/#lo-trinh"
+              className="rounded-full bg-[var(--jade)] px-5 py-2.5 text-xs font-semibold text-white"
+            >
+              Hoàn thành cấp độ — Xem lộ trình tiếp theo →
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

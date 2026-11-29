@@ -3,12 +3,21 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { getWordById, type VocabWord } from "@/data/hsk";
+import { SPEAKING_SCENARIOS } from "@/data/speaking-scenarios";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { AudioButton } from "@/components/audio/AudioButton";
+
+function formatDuration(seconds: number): string {
+  const safe = Math.max(0, Math.round(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}p ${String(secs).padStart(2, "0")}s`;
+}
 
 export default function NotebookPage() {
   const {
     progress,
+    hydrated,
     syncStatus,
     lastSyncedAt,
     toggleBookmark,
@@ -23,6 +32,9 @@ export default function NotebookPage() {
   const savedWords = progress.bookmarkedWordIds
     .map((id) => getWordById(id))
     .filter((w): w is VocabWord => Boolean(w));
+
+  const examHistory = progress.examHistory ?? [];
+  const completedScenarioIds = progress.completedScenarios ?? [];
 
   const handleExport = () => {
     const raw = exportBackupJson();
@@ -67,7 +79,7 @@ export default function NotebookPage() {
                 ? "Đang đồng bộ..."
                 : "Lưu cục bộ trình duyệt"}
           </strong>
-          {lastSyncedAt && (
+          {hydrated && lastSyncedAt && (
             <span className="ml-1 opacity-75">
               ({new Date(lastSyncedAt).toLocaleTimeString("vi-VN")})
             </span>
@@ -126,6 +138,164 @@ export default function NotebookPage() {
             <p className="text-xs font-medium text-[var(--jade)]">{notice}</p>
           )}
         </div>
+      </section>
+
+      {/* Persistent Official HSK Mock Exam History */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">
+            Lịch sử Thi thử HSK ({examHistory.length})
+          </h2>
+          <Link
+            href="/mock-exam"
+            className="text-xs font-semibold text-[var(--vermilion)] hover:underline"
+          >
+            + Vào Phòng Thi Thử HSK 1–6 →
+          </Link>
+        </div>
+
+        {examHistory.length === 0 ? (
+          <div className="surface-card rounded-2xl p-6 text-sm text-[var(--fg-muted)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p>
+              Chưa có bài thi thử nào được ghi nhận. Hãy thử sức với đề thi chuẩn 3 kỹ năng (Nghe · Đọc · Viết, thang 300 điểm) để lưu bảng điểm vào hồ sơ cá nhân!
+            </p>
+            <Link
+              href="/mock-exam"
+              className="shrink-0 rounded-full bg-[var(--vermilion)] px-4 py-2 text-xs font-semibold text-white text-center"
+            >
+              Thi thử ngay →
+            </Link>
+          </div>
+        ) : (
+          <div className="surface-card overflow-x-auto rounded-2xl">
+            <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
+              <thead className="border-b border-[var(--border)] bg-[var(--bg-muted)]/60 text-xs uppercase tracking-wider text-[var(--fg-muted)]">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Cấp độ</th>
+                  <th className="px-4 py-3 font-semibold">Nghe (听力)</th>
+                  <th className="px-4 py-3 font-semibold">Đọc (阅读)</th>
+                  <th className="px-4 py-3 font-semibold">Viết (书写)</th>
+                  <th className="px-4 py-3 font-semibold">Tổng / 300</th>
+                  <th className="px-4 py-3 font-semibold">Kết quả</th>
+                  <th className="px-4 py-3 font-semibold">Thời gian</th>
+                  <th className="px-4 py-3 font-semibold">Ngày nộp</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {examHistory.map((attempt) => (
+                  <tr key={attempt.id} className="hover:bg-[var(--bg-muted)]/30">
+                    <td className="px-4 py-3 font-semibold">
+                      <span className="rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-xs">
+                        HSK {attempt.hskLevel}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 font-medium">
+                      {attempt.listeningScore}/100
+                    </td>
+                    <td className="px-4 py-3 font-medium">
+                      {attempt.readingScore}/100
+                    </td>
+                    <td className="px-4 py-3 font-medium">
+                      {attempt.writingScore}/100
+                    </td>
+                    <td className="px-4 py-3 font-bold text-base text-[var(--fg)]">
+                      {attempt.totalScore}
+                      <span className="text-xs font-normal text-[var(--fg-muted)]">
+                        /300
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          attempt.passed
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                        }`}
+                      >
+                        {attempt.passed ? "合格 · ĐẠT" : "未合格 · CHƯA ĐẠT"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-[var(--fg-muted)]">
+                      {formatDuration(attempt.durationSeconds)}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[var(--fg-muted)]">
+                      {hydrated
+                        ? new Date(attempt.completedAt).toLocaleString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : attempt.completedAt.slice(0, 10)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Completed AI Speaking Roleplay Scenarios */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">
+            Hội thoại Nhập vai AI đã hoàn thành ({completedScenarioIds.length}/{SPEAKING_SCENARIOS.length})
+          </h2>
+          <Link
+            href="/speaking"
+            className="text-xs font-semibold text-[var(--jade)] hover:underline"
+          >
+            + Luyện phản xạ nói AI →
+          </Link>
+        </div>
+
+        {completedScenarioIds.length === 0 ? (
+          <div className="surface-card rounded-2xl p-6 text-sm text-[var(--fg-muted)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p>
+              Chưa hoàn thành tình huống đóng vai giao tiếp AI nào. Hoàn tất tối thiểu 3 lượt đối thoại tiếng Trung tại Phòng Luyện Nói AI để lưu dấu ấn vào sổ tay!
+            </p>
+            <Link
+              href="/speaking"
+              className="shrink-0 rounded-full bg-[var(--jade)] px-4 py-2 text-xs font-semibold text-white text-center"
+            >
+              Vào Phòng Luyện Nói →
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {completedScenarioIds.map((scenarioId) => {
+              const meta = SPEAKING_SCENARIOS.find((s) => s.id === scenarioId);
+              return (
+                <Link
+                  key={scenarioId}
+                  href="/speaking"
+                  className="surface-card surface-card-hover rounded-2xl p-4 flex items-start justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        {meta ? `HSK ${meta.hskLevel}` : "AI Roleplay"}
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--jade)]">
+                        ✓ Đã hoàn thành
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-sm font-semibold">
+                      {meta ? meta.title : scenarioId}
+                    </h3>
+                    {meta && (
+                      <p className="mt-0.5 font-hanzi text-xs text-[var(--fg-muted)]">
+                        {meta.titleZh} · {meta.titlePinyin}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Bookmarked Words */}

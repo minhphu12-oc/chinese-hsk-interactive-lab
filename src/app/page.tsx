@@ -45,6 +45,12 @@ export default function HomePage() {
   const totalMasteredWords = Object.values(progress.srsCards).filter(
     (c) => c.mastered,
   ).length;
+  const examHistory = progress.examHistory ?? [];
+  const completedScenarios = progress.completedScenarios ?? [];
+  const bestExamScore =
+    examHistory.length > 0
+      ? Math.max(...examHistory.map((a) => a.totalScore))
+      : null;
   const dailyGoalPct = Math.min(
     100,
     Math.round((todayCount / Math.max(1, progress.dailyGoalWords)) * 100),
@@ -67,7 +73,7 @@ export default function HomePage() {
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-[var(--fg-muted)]">
-            Kết hợp bảng từ vựng Hán Việt hệ thống, phát âm chuẩn 2 tốc độ, luyện viết trên ô chữ Mễ (米字格), chấm điểm nói bằng AI và thuật toán lặp lại ngắt quãng SM-2 lưu trữ bền vững.
+            Kết hợp bảng từ vựng Hán Việt hệ thống, giọng đọc Neural TTS tự nhiên 2 tốc độ, luyện viết trên ô chữ Mễ (米字格), phòng giao tiếp nhập vai AI, thi thử HSK 3 kỹ năng và thuật toán lặp lại ngắt quãng SM-2 lưu trữ bền vững.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -79,10 +85,22 @@ export default function HomePage() {
               <span>→</span>
             </Link>
             <Link
+              href="/speaking"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
+            >
+              <span>🎙 Luyện nói AI</span>
+            </Link>
+            <Link
+              href="/mock-exam"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium transition hover:border-[var(--vermilion)]"
+            >
+              <span>📝 Thi thử HSK</span>
+            </Link>
+            <Link
               href="/review"
               className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-medium transition hover:border-[var(--vermilion)]"
             >
-              <span>Ôn tập từ đến hạn</span>
+              <span>Ôn tập SRS</span>
               {dueWordIds.length > 0 && (
                 <span className="rounded-full bg-[var(--vermilion)] px-2 py-0.5 text-xs font-semibold text-white">
                   {dueWordIds.length}
@@ -257,6 +275,105 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Quick-Entry Feature Cards: AI Speaking Studio & Official HSK Mock Exam */}
+      <section className="grid gap-6 md:grid-cols-2">
+        <Link
+          href="/speaking"
+          className="surface-card surface-card-hover group relative overflow-hidden rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5"
+        >
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <span>🎙 AI Tích hợp sẵn · Mở web dùng ngay</span>
+              </span>
+              <span className="text-xs font-medium text-[var(--fg-muted)]">
+                Đã hoàn thành{" "}
+                <strong className="text-[var(--jade)]">
+                  {completedScenarios.length}/6
+                </strong>{" "}
+                bối cảnh
+              </span>
+            </div>
+
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl group-hover:text-[var(--jade)] transition">
+              Phòng Luyện Giao Tiếp & Phản Xạ Nói AI
+            </h2>
+
+            <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+              Nhập vai hội thoại thực tế từ HSK 1 → HSK 6 (làm quen tại Bắc Kinh, gọi món Trung Hoa, mua vé tàu cao tốc, phỏng vấn công nghệ, tranh biện văn hóa). Tự động phát giọng đọc bản xứ, thu âm trực tiếp chấm điểm thanh điệu & sửa ngữ pháp từng lượt nói.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-xs">
+            <div className="flex flex-wrap gap-1.5 text-[var(--fg-muted)]">
+              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
+                认识新朋友
+              </span>
+              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
+                在餐厅点菜
+              </span>
+              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
+                职场面试
+              </span>
+            </div>
+            <span className="font-semibold text-[var(--jade)] group-hover:translate-x-0.5 transition">
+              Vào phòng hội thoại AI →
+            </span>
+          </div>
+        </Link>
+
+        <Link
+          href="/mock-exam"
+          className="surface-card surface-card-hover group relative overflow-hidden rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5"
+        >
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 border border-red-500/25 px-3 py-1 text-xs font-semibold text-red-700 dark:text-red-300">
+                <span>📝 Chuẩn Hanban · Thang 300 điểm</span>
+              </span>
+              <span className="text-xs font-medium text-[var(--fg-muted)]">
+                {bestExamScore !== null ? (
+                  <>
+                    Điểm cao nhất:{" "}
+                    <strong className="text-[var(--vermilion)]">
+                      {bestExamScore}/300
+                    </strong>{" "}
+                    ({examHistory.length} lượt thi)
+                  </>
+                ) : (
+                  "Đủ 6 đề HSK 1 → HSK 6"
+                )}
+              </span>
+            </div>
+
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl group-hover:text-[var(--vermilion)] transition">
+              Phòng Thi Thử HSK Chuẩn Quốc Tế 3 Kỹ Năng
+            </h2>
+
+            <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+              Trải nghiệm phòng thi HSK thực tế bấm giờ cho cả 6 cấp độ gồm <strong>一、听力 (Nghe hiểu)</strong>, <strong>二、阅读 (Đọc hiểu)</strong> và <strong>三、书写 (Sắp xếp câu & Viết đoạn chấm điểm AI)</strong>, xuất phiếu báo điểm <span className="font-hanzi">HSK 成绩报告单</span> kèm giải thích chi tiết.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-xs">
+            <div className="flex flex-wrap gap-1.5 text-[var(--fg-muted)]">
+              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
+                听力 100
+              </span>
+              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
+                阅读 100
+              </span>
+              <span className="rounded-md bg-[var(--bg-muted)] px-2 py-0.5 font-hanzi text-[var(--fg)]">
+                书写 100
+              </span>
+            </div>
+            <span className="font-semibold text-[var(--vermilion)] group-hover:translate-x-0.5 transition">
+              Bắt đầu làm bài thi thử →
+            </span>
+          </div>
+        </Link>
+      </section>
+
       {/* Full HSK 1 -> HSK 6 Roadmap Selector */}
       <section id="lo-trinh" className="space-y-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -350,14 +467,28 @@ export default function HomePage() {
               </p>
             </div>
 
-            {levelLessons[0] && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
-                href={`/hsk/${selectedLevel}/${levelLessons[0].slug}`}
-                className="shrink-0 rounded-full bg-[var(--vermilion)] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                href="/speaking"
+                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs font-medium transition hover:border-[var(--jade)] hover:text-[var(--jade)]"
               >
-                Vào học ngay {activeLevelMeta.code} →
+                🎙 Luyện nói {activeLevelMeta.code}
               </Link>
-            )}
+              <Link
+                href={`/mock-exam?level=${selectedLevel}`}
+                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-xs font-medium transition hover:border-[var(--vermilion)] hover:text-[var(--vermilion)]"
+              >
+                📝 Đề thi {activeLevelMeta.code}
+              </Link>
+              {levelLessons[0] && (
+                <Link
+                  href={`/hsk/${selectedLevel}/${levelLessons[0].slug}`}
+                  className="rounded-full bg-[var(--vermilion)] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+                >
+                  Vào học ngay {activeLevelMeta.code} →
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">

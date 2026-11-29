@@ -22,6 +22,18 @@ export interface SavedSentenceNote {
   createdAt: string;
 }
 
+export interface ExamAttemptRecord {
+  id: string;
+  hskLevel: 1 | 2 | 3 | 4 | 5 | 6;
+  listeningScore: number;
+  readingScore: number;
+  writingScore: number;
+  totalScore: number;
+  passed: boolean;
+  durationSeconds: number;
+  completedAt: string;
+}
+
 export interface UserStudyProgress {
   version: number;
   updatedAt: string; // ISO string
@@ -44,6 +56,10 @@ export interface UserStudyProgress {
   pronunciationScores: Record<string, number>;
   /** Saved user-crafted sentences graded by AI */
   sentenceNotes: SavedSentenceNote[];
+  /** Persistent history of HSK 1-6 mock exam attempts */
+  examHistory: ExamAttemptRecord[];
+  /** IDs of completed AI speaking roleplay scenarios */
+  completedScenarios: string[];
 }
 
 export function formatLocalDateKey(date: Date = new Date()): string {
@@ -78,6 +94,43 @@ export function createInitialProgress(now: Date = new Date()): UserStudyProgress
     writingMasteredIds: [],
     pronunciationScores: {},
     sentenceNotes: [],
+    examHistory: [],
+    completedScenarios: [],
+  };
+}
+
+/**
+ * Ensures older localStorage / server disk snapshots missing newer fields
+ * (e.g. examHistory or completedScenarios) always conform to UserStudyProgress.
+ */
+export function normalizeProgressSnapshot(
+  raw: Partial<UserStudyProgress> | UserStudyProgress,
+): UserStudyProgress {
+  const fallback = createInitialProgress(new Date(0));
+  return {
+    version: raw.version ?? 1,
+    updatedAt: raw.updatedAt ?? fallback.updatedAt,
+    dailyGoalWords: raw.dailyGoalWords || 10,
+    streak: {
+      current: raw.streak?.current ?? 0,
+      longest: raw.streak?.longest ?? 0,
+      lastActiveDate: raw.streak?.lastActiveDate ?? null,
+      freezeTokens: raw.streak?.freezeTokens ?? 1,
+    },
+    activityByDate: raw.activityByDate ?? {},
+    srsCards: raw.srsCards ?? {},
+    bookmarkedWordIds: Array.isArray(raw.bookmarkedWordIds)
+      ? raw.bookmarkedWordIds
+      : [],
+    writingMasteredIds: Array.isArray(raw.writingMasteredIds)
+      ? raw.writingMasteredIds
+      : [],
+    pronunciationScores: raw.pronunciationScores ?? {},
+    sentenceNotes: Array.isArray(raw.sentenceNotes) ? raw.sentenceNotes : [],
+    examHistory: Array.isArray(raw.examHistory) ? raw.examHistory : [],
+    completedScenarios: Array.isArray(raw.completedScenarios)
+      ? raw.completedScenarios
+      : [],
   };
 }
 
@@ -248,20 +301,23 @@ export function buildActivityHeatmap(
  * so user progress is NEVER lost across browser restarts, cache clears, or tabs.
  */
 export function mergeProgressSnapshots(
-  local: UserStudyProgress | null | undefined,
-  remote: UserStudyProgress | null | undefined,
+  local: Partial<UserStudyProgress> | UserStudyProgress | null | undefined,
+  remote: Partial<UserStudyProgress> | UserStudyProgress | null | undefined,
 ): UserStudyProgress {
   if (!local && !remote) return createInitialProgress();
-  if (!local) return remote!;
-  if (!remote) return local;
+  if (!local) return normalizeProgressSnapshot(remote!);
+  if (!remote) return normalizeProgressSnapshot(local);
 
-  const mergedActivity: Record<string, number> = { ...remote.activityByDate };
-  for (const [dateKey, count] of Object.entries(local.activityByDate)) {
+  const normLocal = normalizeProgressSnapshot(local);
+  const normRemote = normalizeProgressSnapshot(remote);
+
+  const mergedActivity: Record<string, number> = { ...normRemote.activityByDate };
+  for (const [dateKey, count] of Object.entries(normLocal.activityByDate)) {
     mergedActivity[dateKey] = Math.max(mergedActivity[dateKey] ?? 0, count);
   }
 
-  const mergedSrs: Record<string, WordSrsRecord> = { ...remote.srsCards };
-  for (const [wordId, card] of Object.entries(local.srsCards)) {
+  const mergedSrs: Record<string, WordSrsRecord> = { ...normRemote.srsCards };
+  for (const [wordId, card] of Object.entries(normLocal.srsCards)) {
     const existing = mergedSrs[wordId];
     if (
       !existing ||
@@ -272,20 +328,31 @@ export function mergeProgressSnapshots(
     }
   }
 
-  const mergedScores: Record<string, number> = { ...remote.pronunciationScores };
-  for (const [wordId, score] of Object.entries(local.pronunciationScores)) {
+  const mergedScores: Record<string, number> = {
+    ...normRemote.pronunciationScores,
+  };
+  for (const [wordId, score] of Object.entries(normLocal.pronunciationScores)) {
     mergedScores[wordId] = Math.max(mergedScores[wordId] ?? 0, score);
   }
 
   const bookmarkedWordIds = Array.from(
-    new Set([...remote.bookmarkedWordIds, ...local.bookmarkedWordIds]),
+    new Set([...normRemote.bookmarkedWordIds, ...normLocal.bookmarkedWordIds]),
   );
   const writingMasteredIds = Array.from(
-    new Set([...remote.writingMasteredIds, ...local.writingMasteredIds]),
+    new Set([
+      ...normRemote.writingMasteredIds,
+      ...normLocal.writingMasteredIds,
+    ]),
+  );
+  const completedScenarios = Array.from(
+    new Set([
+      ...normRemote.completedScenarios,
+      ...normLocal.completedScenarios,
+    ]),
   );
 
   const noteMap = new Map<string, SavedSentenceNote>();
-  for (const note of [...remote.sentenceNotes, ...local.sentenceNotes]) {
+  for (const note of [...normRemote.sentenceNotes, ...normLocal.sentenceNotes]) {
     noteMap.set(note.id, note);
   }
   const sentenceNotes = Array.from(noteMap.values())
@@ -295,18 +362,30 @@ export function mergeProgressSnapshots(
     )
     .slice(0, 100);
 
+  const examMap = new Map<string, ExamAttemptRecord>();
+  for (const attempt of [...normRemote.examHistory, ...normLocal.examHistory]) {
+    examMap.set(attempt.id, attempt);
+  }
+  const examHistory = Array.from(examMap.values())
+    .sort(
+      (a, b) =>
+        new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
+    )
+    .slice(0, 100);
+
   const localNewer =
-    new Date(local.updatedAt).getTime() >= new Date(remote.updatedAt).getTime();
-  const primary = localNewer ? local : remote;
-  const secondary = localNewer ? remote : local;
+    new Date(normLocal.updatedAt).getTime() >=
+    new Date(normRemote.updatedAt).getTime();
+  const primary = localNewer ? normLocal : normRemote;
+  const secondary = localNewer ? normRemote : normLocal;
 
   return {
     version: 1,
     updatedAt: primary.updatedAt,
     dailyGoalWords: primary.dailyGoalWords || secondary.dailyGoalWords || 10,
     streak: {
-      current: Math.max(local.streak.current, remote.streak.current),
-      longest: Math.max(local.streak.longest, remote.streak.longest),
+      current: Math.max(normLocal.streak.current, normRemote.streak.current),
+      longest: Math.max(normLocal.streak.longest, normRemote.streak.longest),
       lastActiveDate:
         primary.streak.lastActiveDate ?? secondary.streak.lastActiveDate,
       freezeTokens: primary.streak.freezeTokens,
@@ -317,5 +396,7 @@ export function mergeProgressSnapshots(
     writingMasteredIds,
     pronunciationScores: mergedScores,
     sentenceNotes,
+    examHistory,
+    completedScenarios,
   };
 }

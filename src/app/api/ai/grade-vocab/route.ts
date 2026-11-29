@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { ALL_WORDS } from "@/data/hsk";
 import {
   DEFAULT_GEMINI_MODEL,
+  analyzeChineseSentenceGrammar,
+  chineseToPinyin,
   createGeminiClient,
+  glossChineseToVi,
   resolveGeminiApiKey,
 } from "@/lib/gemini";
 
@@ -17,55 +21,95 @@ interface GradeVocabBody {
   sentence?: string;
 }
 
-function localSentenceCheck(body: GradeVocabBody) {
+function evaluateChineseSentence(body: GradeVocabBody) {
   const word = body.word!;
   const raw = (body.sentence ?? "").trim();
-  const containsTarget = raw.includes(word.hanzi);
-  const hasChineseChars = /[\u4e00-\u9fff]/.test(raw);
-  const hasEndingPunct = /[。！？!?]$/.test(raw);
-  const corrected = hasEndingPunct ? raw : `${raw}。`;
+  const fullWordMeta = ALL_WORDS.find((w) => w.hanzi === word.hanzi);
+  const exampleSentence = word.exampleZh || fullWordMeta?.example.zh || `我很喜欢${word.hanzi}。`;
+  const examplePinyin = fullWordMeta?.example.pinyin || chineseToPinyin(exampleSentence);
+  const exampleVi = fullWordMeta?.example.vi || glossChineseToVi(exampleSentence);
 
-  if (!hasChineseChars) {
+  const hanziChars = raw.match(/[\u4e00-\u9fff]/g) ?? [];
+  const containsTarget = raw.includes(word.hanzi);
+
+  if (hanziChars.length === 0) {
     return {
-      score: 35,
+      score: 30,
       isCorrectUsage: false,
-      correctedSentence: word.exampleZh,
-      correctedPinyin: word.pinyin,
-      vietnameseMeaning: `Câu mẫu sử dụng «${word.hanzi}» (${word.meaning})`,
-      feedback: `Câu bạn nhập chưa có chữ Hán. Hãy gõ câu tiếng Trung có chứa từ «${word.hanzi}» nhé!`,
-      grammarTip: `Từ loại của «${word.hanzi}» là ${word.pos}.`,
+      correctedSentence: exampleSentence,
+      correctedPinyin: examplePinyin,
+      vietnameseMeaning: exampleVi,
+      feedback: `Câu bạn nhập chưa có chữ Hán. Hãy viết một câu tiếng Trung hoàn chỉnh có chứa từ mục tiêu «${word.hanzi}» (${word.pinyin} — ${word.meaning}) nhé!`,
+      grammarTip: `Từ loại của «${word.hanzi}» là ${word.pos}. Bạn có thể dựa theo khung câu mẫu để biến đổi chủ ngữ hoặc trạng ngữ.`,
       mode: "local-checker" as const,
     };
   }
 
   if (!containsTarget) {
+    const diag = analyzeChineseSentenceGrammar(raw);
     return {
-      score: 55,
+      score: 52,
       isCorrectUsage: false,
-      correctedSentence: word.exampleZh,
-      correctedPinyin: word.pinyin,
-      vietnameseMeaning: `Hãy đưa từ «${word.hanzi}» vào trong câu`,
-      feedback: `Câu của bạn viết bằng chữ Hán nhưng chưa xuất hiện từ mục tiêu «${word.hanzi}» (${word.meaning}).`,
-      grammarTip: `Tham khảo câu mẫu: ${word.exampleZh}`,
+      correctedSentence: exampleSentence,
+      correctedPinyin: examplePinyin,
+      vietnameseMeaning: exampleVi,
+      feedback: `Câu «${diag.correctedZh}» của bạn có chữ Hán nhưng chưa sử dụng từ bắt buộc «${word.hanzi}» (${word.meaning}). Hãy lồng từ «${word.hanzi}» vào câu nhé!`,
+      grammarTip: diag.issues[0] ?? `Tham khảo cách đặt từ «${word.hanzi}» (${word.pos}) trong câu mẫu: ${exampleSentence}`,
       mode: "local-checker" as const,
     };
   }
 
-  const lengthBonus = raw.length >= word.hanzi.length + 3 ? 18 : 6;
-  const punctBonus = hasEndingPunct ? 5 : 0;
-  const score = Math.min(96, 72 + lengthBonus + punctBonus);
+  // Check if user only typed the bare target word without forming a clause
+  const strippedPunct = raw.replace(/[，。！？、,.!?'"“”\s]/g, "");
+  if (strippedPunct === word.hanzi || hanziChars.length <= word.hanzi.length + 1) {
+    return {
+      score: 62,
+      isCorrectUsage: false,
+      correctedSentence: exampleSentence,
+      correctedPinyin: examplePinyin,
+      vietnameseMeaning: exampleVi,
+      feedback: `Bạn mới chỉ viết cụm ngắn chứa «${word.hanzi}» chứ chưa tạo thành câu có đầy đủ Chủ ngữ – Vị ngữ. Hãy mở rộng thêm thông tin nhé!`,
+      grammarTip: `Gợi ý mở rộng câu với «${word.hanzi}» (${word.pos}): thêm chủ ngữ (我 / 我们 / 大家) + thời gian + động từ/vị ngữ.`,
+      mode: "local-checker" as const,
+    };
+  }
+
+  const grammarDiag = analyzeChineseSentenceGrammar(raw);
+  const hasOriginalEndingPunct = /[。！？!?]$/.test(raw);
+  const extraClauseBonus =
+    hanziChars.length >= word.hanzi.length + 6
+      ? 18
+      : hanziChars.length >= word.hanzi.length + 3
+        ? 12
+        : 6;
+  const connectorBonus = /(因为|所以|虽然|但是|不仅|而且|如果|就|已经|正在|比|把)/.test(raw)
+    ? 5
+    : 0;
+  const punctBonus = hasOriginalEndingPunct ? 4 : 0;
+  const rawScore = 74 + extraClauseBonus + connectorBonus + punctBonus - grammarDiag.penalty;
+  const score = Math.min(98, Math.max(55, rawScore));
+
+  const correctedPinyin = chineseToPinyin(grammarDiag.correctedZh);
+  const vietnameseMeaning =
+    grammarDiag.correctedZh === exampleSentence
+      ? exampleVi
+      : glossChineseToVi(grammarDiag.correctedZh);
+
+  const feedback =
+    grammarDiag.issues.length > 0
+      ? `Bạn đã vận dụng từ «${word.hanzi}», tuy nhiên cần lưu ý chỉnh nhẹ ngữ pháp: ${grammarDiag.issues.join(" ")}`
+      : hanziChars.length >= word.hanzi.length + 5
+        ? `Rất tốt! Câu «${grammarDiag.correctedZh}» dùng từ «${word.hanzi}» (${word.pinyin}) tự nhiên, đúng ngữ pháp HSK ${word.hskLevel} và giàu ngữ cảnh.`
+        : `Chính xác! Bạn đã đặt câu đúng ngữ pháp với «${word.hanzi}». Có thể thêm trạng ngữ thời gian hoặc liên từ (因为…所以…) để đạt điểm tối đa ở bài thi viết HSK!`;
 
   return {
     score,
-    isCorrectUsage: true,
-    correctedSentence: corrected,
-    correctedPinyin: `Có chứa «${word.hanzi}» (${word.pinyin})`,
-    vietnameseMeaning: `Câu vận dụng từ «${word.hanzi}» (${word.meaning})`,
-    feedback:
-      raw.length >= word.hanzi.length + 3
-        ? `Tuyệt vời! Bạn đã đặt câu hoàn chỉnh có sử dụng từ «${word.hanzi}». Câu đã được lưu vào Sổ tay cá nhân.`
-        : `Bạn đã dùng từ «${word.hanzi}», hãy thử mở rộng thêm trạng ngữ chỉ thời gian hoặc địa điểm để câu phong phú hơn nhé!`,
-    grammarTip: `Nhớ đặt dấu chấm tròn tiếng Trung «。» hoặc «？» ở cuối câu trần thuật/nghi vấn.`,
+    isCorrectUsage: grammarDiag.penalty < 20,
+    correctedSentence: grammarDiag.correctedZh,
+    correctedPinyin,
+    vietnameseMeaning,
+    feedback,
+    grammarTip: grammarDiag.grammarTip,
     mode: "local-checker" as const,
   };
 }
@@ -82,7 +126,7 @@ export async function POST(request: Request) {
 
     const apiKey = resolveGeminiApiKey(request);
     if (!apiKey) {
-      return NextResponse.json(localSentenceCheck(body));
+      return NextResponse.json(evaluateChineseSentence(body));
     }
 
     try {
@@ -131,10 +175,10 @@ export async function POST(request: Request) {
         });
       }
     } catch {
-      // Fallback cleanly
+      // Fallback cleanly to built-in grammar & vocabulary grader
     }
 
-    return NextResponse.json(localSentenceCheck(body));
+    return NextResponse.json(evaluateChineseSentence(body));
   } catch {
     return NextResponse.json(
       { error: "Không thể chấm điểm câu lúc này." },
