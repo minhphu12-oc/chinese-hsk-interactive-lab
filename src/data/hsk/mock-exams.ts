@@ -1,5 +1,6 @@
 import type { HskLevelNumber } from "./types";
 import { EXTRA_MOCK_QUESTIONS_BY_LEVEL } from "./mock-exams-bank";
+import { EXTRA_MOCK_QUESTIONS_SET3_BY_LEVEL } from "./mock-exams-bank-3";
 
 export type ExamSectionKey = "listening" | "reading" | "writing";
 
@@ -86,6 +87,7 @@ export interface HskMockExam {
   id: string;
   level: HskLevelNumber;
   code: string;
+  variantCode?: string;
   cefr: string;
   titleZh: string;
   titleVi: string;
@@ -2201,8 +2203,9 @@ export function getMockQuestionPoolByLevel(
   level: HskLevelNumber,
 ): MockExamQuestion[] {
   const baseExam = getMockExamByLevel(level);
-  const extras = EXTRA_MOCK_QUESTIONS_BY_LEVEL[level] ?? [];
-  return [...baseExam.questions, ...extras];
+  const extras2 = EXTRA_MOCK_QUESTIONS_BY_LEVEL[level] ?? [];
+  const extras3 = EXTRA_MOCK_QUESTIONS_SET3_BY_LEVEL[level] ?? [];
+  return [...baseExam.questions, ...extras2, ...extras3];
 }
 
 export function getExamQuestionSignature(exam: HskMockExam): string {
@@ -2270,54 +2273,64 @@ function shuffleQuestionChoices(q: MockExamQuestion): MockExamQuestion {
   return q;
 }
 
+function generateVariantCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  for (let i = 0; i < 4; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `Mã đề #${out}`;
+}
+
 export function createRandomizedMockExam(
   level: HskLevelNumber,
-  previousSignature?: string,
+  previous?: string | string[],
 ): HskMockExam {
   const baseExam = getMockExamByLevel(level);
   const pool = getMockQuestionPoolByLevel(level);
 
-  const byKind = (kind: ExamQuestionKind) =>
-    pool.filter((q) => q.kind === kind);
+  const excludedIds = new Set<string>(
+    Array.isArray(previous)
+      ? previous
+      : typeof previous === "string" && previous.length > 0
+        ? previous.split("|")
+        : [],
+  );
 
-  const drawSet = (): MockExamQuestion[] => {
-    const listening = [
-      ...shuffleArray(byKind("listening-tf")).slice(0, 2),
-      ...shuffleArray(byKind("listening-mcq")).slice(0, 2),
-    ];
-    const reading = [
-      ...shuffleArray(byKind("reading-fill")).slice(0, 2),
-      ...shuffleArray(byKind("reading-order")).slice(0, 1),
-      ...shuffleArray(byKind("reading-passage")).slice(0, 1),
-    ];
-    const writing = [
-      ...shuffleArray(byKind("writing-scramble")).slice(0, 2),
-      ...shuffleArray(byKind("writing-composition")).slice(0, 2),
-    ];
-    return [...listening, ...reading, ...writing];
+  const pickByKind = (kind: ExamQuestionKind, count: number): MockExamQuestion[] => {
+    const allOfKind = pool.filter((q) => q.kind === kind);
+    const unseen = allOfKind.filter((q) => !excludedIds.has(q.id));
+    if (unseen.length >= count) {
+      return shuffleArray(unseen).slice(0, count);
+    }
+    const pickedUnseen = shuffleArray(unseen);
+    const remainder = shuffleArray(
+      allOfKind.filter((q) => excludedIds.has(q.id)),
+    ).slice(0, Math.max(0, count - pickedUnseen.length));
+    return [...pickedUnseen, ...remainder];
   };
 
-  let picked = drawSet();
-  if (previousSignature) {
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const sig = picked
-        .map((q) => q.id)
-        .slice()
-        .sort()
-        .join("|");
-      if (sig !== previousSignature) break;
-      picked = drawSet();
-    }
-  }
+  const picked: MockExamQuestion[] = [
+    ...pickByKind("listening-tf", 2),
+    ...pickByKind("listening-mcq", 2),
+    ...pickByKind("reading-fill", 2),
+    ...pickByKind("reading-order", 1),
+    ...pickByKind("reading-passage", 1),
+    ...pickByKind("writing-scramble", 2),
+    ...pickByKind("writing-composition", 2),
+  ];
 
   const questions = picked.map((q, index) => ({
     ...shuffleQuestionChoices(q),
     number: index + 1,
   }));
 
+  const variantCode = generateVariantCode();
+
   return {
     ...baseExam,
-    id: `${baseExam.id}-rand-${Date.now()}`,
+    id: `${baseExam.id}-rand-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    variantCode,
     questions,
   };
 }

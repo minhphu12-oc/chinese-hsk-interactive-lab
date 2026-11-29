@@ -220,12 +220,12 @@ describe("Official HSK 1–6 Mock Exams dataset & 300-point scoring engine", () 
     expect(missingTarget.earnedPoints).toBeLessThan(15);
   });
 
-  it("expands every HSK level pool to 24+ questions and generates valid randomized 300-point exams", () => {
+  it("expands every HSK level pool to 36+ questions and generates zero-overlap randomized 300-point exams", () => {
     const seenPoolIds = new Set<string>();
 
     for (const level of EXPECTED_LEVELS) {
       const pool = getMockQuestionPoolByLevel(level);
-      expect(pool.length).toBeGreaterThanOrEqual(24);
+      expect(pool.length).toBeGreaterThanOrEqual(36);
 
       for (const q of pool) {
         expect(seenPoolIds.has(q.id)).toBe(false);
@@ -255,13 +255,21 @@ describe("Official HSK 1–6 Mock Exams dataset & 300-point scoring engine", () 
       const firstDraw = createRandomizedMockExam(level);
       const secondDraw = createRandomizedMockExam(
         level,
-        getExamQuestionSignature(firstDraw),
+        firstDraw.questions.map((q) => q.id),
       );
       expect(firstDraw.questions).toHaveLength(12);
       expect(secondDraw.questions).toHaveLength(12);
+      expect(firstDraw.variantCode).toBeDefined();
+      expect(secondDraw.variantCode).toBeDefined();
       expect(getExamQuestionSignature(secondDraw)).not.toBe(
         getExamQuestionSignature(firstDraw),
       );
+
+      const firstIds = new Set(firstDraw.questions.map((q) => q.id));
+      const overlapCount = secondDraw.questions.filter((q) =>
+        firstIds.has(q.id),
+      ).length;
+      expect(overlapCount).toBe(0);
 
       for (const drawn of [firstDraw, secondDraw]) {
         const perfect: Record<string, string> = {};

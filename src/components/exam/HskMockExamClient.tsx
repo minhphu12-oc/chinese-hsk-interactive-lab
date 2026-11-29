@@ -17,7 +17,6 @@ import {
   HSK_MOCK_EXAMS,
   countChineseChars,
   createRandomizedMockExam,
-  getExamQuestionSignature,
   getMockExamByLevel,
   getMockQuestionPoolByLevel,
   scoreMockExam,
@@ -372,11 +371,37 @@ export function HskMockExamClient() {
   }, [phase, scoreReport]);
 
   const startExam = (level: HskLevelNumber) => {
-    const prevSig =
-      activeExam.level === level
-        ? getExamQuestionSignature(activeExam)
-        : undefined;
-    const targetExam = createRandomizedMockExam(level, prevSig);
+    const storageKey = `hsk_last_exam_qids_${level}`;
+    let prevIds: string[] =
+      activeExam.level === level ? activeExam.questions.map((q) => q.id) : [];
+
+    if (prevIds.length === 0 && typeof window !== "undefined") {
+      try {
+        const stored = window.sessionStorage.getItem(storageKey);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            prevIds = parsed.filter((x): x is string => typeof x === "string");
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    const targetExam = createRandomizedMockExam(level, prevIds);
+
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(
+          storageKey,
+          JSON.stringify(targetExam.questions.map((q) => q.id)),
+        );
+      } catch {
+        // ignore storage errors
+      }
+    }
+
     stopChineseTts();
     submitLockRef.current = false;
     setSelectedLevel(level);
@@ -969,8 +994,13 @@ export function HskMockExamClient() {
                 ← Đổi cấp
               </button>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-sm">{exam.code}</span>
+                  {exam.variantCode && (
+                    <span className="rounded-full border border-[var(--jade)]/35 bg-[var(--jade)]/10 px-2 py-0.5 text-[11px] font-semibold text-[var(--jade)]">
+                      🎲 {exam.variantCode}
+                    </span>
+                  )}
                   <span className="hidden sm:inline text-xs text-[var(--fg-muted)] font-hanzi">
                     {exam.titleZh}
                   </span>
@@ -982,7 +1012,16 @@ export function HskMockExamClient() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                disabled={submittingExam}
+                onClick={() => startExam(selectedLevel)}
+                title="Sinh bộ 12 câu hỏi hoàn toàn mới từ ngân hàng đề"
+                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--fg)] transition hover:border-[var(--vermilion)] disabled:opacity-60 cursor-pointer"
+              >
+                🎲 Đổi đề mới
+              </button>
               <div
                 aria-live="polite"
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-mono font-bold ${
