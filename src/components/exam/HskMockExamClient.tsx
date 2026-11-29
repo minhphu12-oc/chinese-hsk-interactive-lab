@@ -28,9 +28,9 @@ import {
   type MockExamScoreSummary,
 } from "@/data/hsk/mock-exams";
 import {
-  PREPEDU_HSK_RESOURCES,
-  PREPEDU_SOURCE_URL,
-} from "@/data/hsk/prepedu-resources";
+  HSK_PDF_AUDIO_RESOURCES,
+  THATS_MANDARIN_ARCHIVE_URL,
+} from "@/data/hsk/thatsmandarin-resources";
 
 type ExamPhase = "lobby" | "exam" | "report";
 type ReviewFilter = "all" | "wrong" | ExamSectionKey;
@@ -128,7 +128,20 @@ export function HskMockExamClient() {
     [selectedLevel],
   );
   const exam = phase === "lobby" ? previewExam : activeExam;
-  const prepResource = PREPEDU_HSK_RESOURCES[selectedLevel];
+  const pdfArchive = HSK_PDF_AUDIO_RESOURCES[selectedLevel];
+  const [pickedArchiveSet, setPickedArchiveSet] = useState<number>(1);
+  const activeArchiveItem =
+    pdfArchive.tests.find((t) => t.setNumber === pickedArchiveSet) ??
+    pdfArchive.tests[0];
+
+  const handlePickRandomArchiveSet = () => {
+    const candidates = pdfArchive.tests.filter(
+      (t) => t.setNumber !== pickedArchiveSet,
+    );
+    const pool = candidates.length > 0 ? candidates : pdfArchive.tests;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    if (chosen) setPickedArchiveSet(chosen.setNumber);
+  };
   const levelMeta = useMemo(
     () => getLevelMeta(selectedLevel),
     [selectedLevel],
@@ -774,62 +787,103 @@ export function HskMockExamClient() {
             )}
           </div>
 
-          <details className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-xs">
+          <details className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-xs" open>
             <summary className="cursor-pointer font-semibold text-[var(--fg)] flex flex-wrap items-center justify-between gap-2">
               <span>
-                📚 Kho 5 đề thi thử PDF + Audio {exam.code} (tham khảo từ PrepEdu)
+                📚 Kho đề thi thử PDF + Audio {exam.code} (That&apos;s Mandarin — Tải trực tiếp không cần đăng nhập)
               </span>
               <span className="text-[11px] font-normal text-[var(--fg-muted)]">
-                Bấm để mở link tải PDF, Audio & Đáp án
+                {pdfArchive.tests.length} bộ đề PDF & MP3
               </span>
             </summary>
-            <div className="mt-3 space-y-2.5 border-t border-[var(--border)] pt-3">
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {prepResource.tests.map((item) => (
-                  <div
-                    key={item.setNumber}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2"
-                  >
-                    <span className="font-medium text-[var(--fg)]">
-                      {exam.code} · {item.label}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <a
-                        href={item.pdfUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-md bg-[var(--vermilion)]/10 px-2 py-0.5 font-medium text-[var(--vermilion)] hover:underline"
-                      >
-                        PDF
-                      </a>
-                      <a
-                        href={item.audioUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-md bg-[var(--jade)]/10 px-2 py-0.5 font-medium text-[var(--jade)] hover:underline"
-                      >
-                        Audio
-                      </a>
-                    </div>
+            <div className="mt-3 space-y-3 border-t border-[var(--border)] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--jade)]/30 bg-[var(--jade)]/5 px-3 py-2.5">
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-[var(--fg)]">
+                    🎲 Đề ngẫu nhiên đang chọn: {activeArchiveItem.label}
                   </div>
-                ))}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <a
+                      href={activeArchiveItem.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg bg-[var(--vermilion)] px-3 py-1 font-semibold text-white hover:opacity-95"
+                    >
+                      📄 Mở / Tải PDF
+                    </a>
+                    <a
+                      href={activeArchiveItem.audioUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-[var(--jade)] bg-[var(--bg-elevated)] px-3 py-1 font-semibold text-[var(--jade)] hover:bg-[var(--jade)]/10"
+                    >
+                      🎧 Mở / Tải Audio MP3
+                    </a>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handlePickRandomArchiveSet}
+                  className="rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-1.5 font-semibold text-[var(--fg)] transition hover:border-[var(--vermilion)] cursor-pointer"
+                >
+                  🎲 Đổi đề PDF + Audio ngẫu nhiên
+                </button>
               </div>
+
+              <div className="grid gap-2 sm:grid-cols-3">
+                {pdfArchive.tests.map((item) => {
+                  const isPicked = item.setNumber === activeArchiveItem.setNumber;
+                  return (
+                    <div
+                      key={item.setNumber}
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+                        isPicked
+                          ? "border-[var(--jade)] bg-[var(--jade)]/5"
+                          : "border-[var(--border)] bg-[var(--bg-elevated)]"
+                      }`}
+                    >
+                      <span className="font-medium text-[var(--fg)]">
+                        {item.label}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={item.pdfUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-md bg-[var(--vermilion)]/10 px-2 py-0.5 font-medium text-[var(--vermilion)] hover:underline"
+                        >
+                          PDF
+                        </a>
+                        <a
+                          href={item.audioUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-md bg-[var(--jade)]/10 px-2 py-0.5 font-medium text-[var(--jade)] hover:underline"
+                        >
+                          MP3
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--fg-muted)]">
                 <a
-                  href={prepResource.answerFolderUrl}
+                  href={pdfArchive.pageUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="font-medium text-[var(--vermilion)] hover:underline"
                 >
-                  📁 Mở thư mục PDF + Đáp án {exam.code} trên Google Drive →
+                  Trang bộ đề {exam.code} trên That&apos;s Mandarin →
                 </a>
                 <a
-                  href={PREPEDU_SOURCE_URL}
+                  href={THATS_MANDARIN_ARCHIVE_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="hover:underline"
                 >
-                  Nguồn: PrepEdu (30 đề HSK 1–6)
+                  Kho tổng hợp HSK 1–6 (That&apos;s Mandarin)
                 </a>
               </div>
             </div>
