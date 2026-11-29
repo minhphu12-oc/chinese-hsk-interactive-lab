@@ -126,7 +126,7 @@ export function SiteHeader() {
           <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Persistent Data Sync Indicator */}
             <span
-              title="Dữ liệu tự động lưu kép vào trình duyệt & tệp máy chủ (không mất khi đóng trang)"
+              title="Tiến độ được lưu riêng trên trình duyệt này"
               className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--fg-muted)] lg:inline-flex"
             >
               <span
@@ -138,7 +138,7 @@ export function SiteHeader() {
                       : "bg-sky-500"
                 }`}
               />
-              {syncStatus === "saving" ? "Đang lưu..." : "Đã lưu bền vững"}
+              {syncStatus === "saving" ? "Đang lưu..." : "Đã lưu trên thiết bị"}
             </span>
 
             {/* Daily Streak Pill */}
@@ -208,10 +208,10 @@ export function SiteHeader() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">
-                  Sao lưu & Đồng bộ Tiến độ Học tập
+                  Sao lưu Tiến độ Học tập
                 </h2>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">
-                  Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay của bạn luôn tự động đồng bộ kép (Trình duyệt + Đĩa máy chủ).
+                  Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay được lưu riêng trong trình duyệt này. Dùng Sao lưu để chuyển dữ liệu sang thiết bị khác.
                 </p>
               </div>
               <button

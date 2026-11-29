@@ -1,5 +1,11 @@
 # Hán Ngữ Lab (汉语实验室) — Lộ Trình Tự Học Tiếng Trung HSK 1 → HSK 6
 
+## Dùng trực tiếp trên web
+
+🌐 **[Mở Hán Ngữ Lab](https://chinese-hsk-interactive-lab.vercel.app)** — không cần cài đặt.
+
+Tiến độ học được lưu riêng trong trình duyệt và thiết bị bạn đang dùng. Để chuyển dữ liệu sang thiết bị khác, hãy dùng chức năng Sao lưu / Nhập dữ liệu trong ứng dụng.
+
 Ứng dụng web tự học tiếng Trung thiết kế theo phong cách tối giản, tập trung cao độ, tích hợp đầy đủ lộ trình từ **HSK 1 đến HSK 6**, giọng đọc **Neural Mandarin TTS** 2 tốc độ, luyện viết nét chữ Hán trên ô chữ Mễ (米字格), **Phòng Luyện Giao Tiếp AI (Zero-Setup)**, **Phòng Thi Thử HSK Chuẩn Quốc Tế 3 Kỹ Năng**, thuật toán lặp lại ngắt quãng **SM-2** và giữ chuỗi **Daily Streak**.
 
 ## Tính năng nổi bật
@@ -15,10 +21,7 @@
 - **Phòng luyện viết chữ Hán (`HanziWriter`):** Xem hoạt ảnh thứ tự nét bút chuẩn (đánh dấu màu đỏ chu sa cho bộ thủ) và tự tô/viết kiểm tra trực tiếp trên lưới ô chữ Mễ.
 - **Hệ thống AI Tích hợp sẵn 100% (Zero-Setup):**
   - Toàn bộ tính năng **Hội thoại nhập vai (`/api/ai/speaking-partner`)**, **Hỏi đáp Ngữ pháp (`/api/ai/chat`)**, **Chấm phát âm (`/api/ai/grade-speech`)** và **Chấm đặt câu (`/api/ai/grade-vocab`)** hoạt động ngay lập tức khi mở web mà không yêu cầu người dùng nhập API Key (tự động nâng cấp lên `@google/genai` nếu máy chủ có cấu hình `GEMINI_API_KEY`).
-- **Lưu trữ tiến độ bền vững 3 lớp (Không mất dữ liệu khi thoát web):**
-  1. Lưu tức thì vào `localStorage` + gửi `navigator.sendBeacon` khi đóng tab.
-  2. Tự động đồng bộ xuống tệp JSON phía máy chủ (`data/user-progress.json` qua `/api/progress`) bao gồm từ vựng SRS, chuỗi Streak, sổ tay, kịch bản nói đã hoàn thành và lịch sử điểm thi HSK.
-  3. Cho phép Xuất / Nhập tệp sao lưu `.json` cá nhân tại nút `💾 Sao lưu` bất cứ lúc nào.
+- **Lưu tiến độ riêng tư:** Từ vựng SRS, chuỗi Streak, sổ tay và lịch sử thi được tự động lưu trong trình duyệt hiện tại; hỗ trợ xuất / nhập tệp sao lưu `.json` để chuyển dữ liệu sang thiết bị khác.
 
 ## Khởi chạy trên máy cá nhân
 

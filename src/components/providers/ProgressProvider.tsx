@@ -69,37 +69,8 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     latestProgressRef.current = progress;
   }, [progress]);
 
-  const pushToServer = useCallback(
-    async (snapshot: UserStudyProgress, replace: boolean = false) => {
-      setSyncStatus("saving");
-      try {
-        const res = await fetch("/api/progress", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ progress: snapshot, replace }),
-        });
-        if (!res.ok) {
-          setSyncStatus("local-only");
-          return;
-        }
-        const data = (await res.json()) as {
-          ok: boolean;
-          savedAt?: string;
-        };
-        if (data.ok) {
-          setSyncStatus("saved");
-          setLastSyncedAt(data.savedAt ?? new Date().toISOString());
-        } else {
-          setSyncStatus("local-only");
-        }
-      } catch {
-        setSyncStatus("local-only");
-      }
-    },
-    [],
-  );
-
-  // Initial load from localStorage + Server Disk API and reconcile
+  // Keep each learner's progress in their own browser; serverless instances
+  // must never share one global progress snapshot between visitors.
   useEffect(() => {
     let cancelled = false;
 
@@ -124,47 +95,19 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         // Ignore malformed storage
       }
 
-      try {
-        const res = await fetch("/api/progress", { cache: "no-store" });
-        if (res.ok) {
-          const data = (await res.json()) as {
-            ok: boolean;
-            progress?: Partial<UserStudyProgress>;
-            hasDiskSnapshot?: boolean;
-          };
-          if (!cancelled && data.ok && data.progress) {
-            const remoteNorm = normalizeProgressSnapshot(data.progress);
-            const merged = data.hasDiskSnapshot
-              ? mergeProgressSnapshots(localSnapshot, remoteNorm)
-              : (localSnapshot ?? remoteNorm);
-            setProgress(merged);
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-            setSyncStatus("saved");
-            setLastSyncedAt(new Date().toISOString());
-            if (localSnapshot) {
-              void pushToServer(merged, false);
-            }
-          }
-        } else if (!cancelled) {
-          setSyncStatus("local-only");
-        }
-      } catch {
-        if (!cancelled) {
-          setSyncStatus("local-only");
-        }
-      } finally {
-        if (!cancelled) {
-          setHydrated(true);
-        }
+      if (!cancelled) {
+        setSyncStatus("saved");
+        setLastSyncedAt(new Date().toISOString());
+        setHydrated(true);
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [pushToServer]);
+  }, []);
 
-  // Persist to localStorage immediately & debounce sync to server disk
+  // Persist locally so multiple visitors never share study data.
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -173,30 +116,19 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       // Storage quota full fallback
     }
 
-    const timer = window.setTimeout(() => {
-      void pushToServer(progress, false);
-    }, 650);
+    setSyncStatus("saved");
+    setLastSyncedAt(new Date().toISOString());
+  }, [progress, hydrated]);
 
-    return () => window.clearTimeout(timer);
-  }, [progress, hydrated, pushToServer]);
-
-  // Flush snapshot with sendBeacon when tab closes or hides so zero data is lost
+  // Flush local storage when the tab closes or hides.
   useEffect(() => {
     const flushOnLeave = () => {
       if (!hydrated) return;
-      const payload = JSON.stringify({
-        progress: latestProgressRef.current,
-        replace: false,
-      });
       try {
         window.localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify(latestProgressRef.current),
         );
-        if (navigator.sendBeacon) {
-          const blob = new Blob([payload], { type: "application/json" });
-          navigator.sendBeacon("/api/progress", blob);
-        }
       } catch {
         // Ignore beacon errors
       }
@@ -383,10 +315,9 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         const merged = mergeProgressSnapshots(parsed, latestProgressRef.current);
         setProgress(merged);
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-        void pushToServer(merged, true);
         return {
           ok: true,
-          message: "Đã khôi phục và đồng bộ dữ liệu học tập thành công!",
+          message: "Đã khôi phục dữ liệu học tập trên trình duyệt này.",
         };
       } catch {
         return {
@@ -395,15 +326,14 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         };
       }
     },
-    [pushToServer],
+    [],
   );
 
   const resetAllProgress = useCallback(() => {
     const fresh = createInitialProgress();
     setProgress(fresh);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-    void pushToServer(fresh, true);
-  }, [pushToServer]);
+  }, []);
 
   const dueWordIds = useMemo(
     () => (hydrated ? getDueWordIds(progress) : []),

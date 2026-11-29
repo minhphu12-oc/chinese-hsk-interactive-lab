@@ -74,7 +74,7 @@ export default function NotebookPage() {
           Trạng thái đồng bộ:{" "}
           <strong className="text-[var(--jade)]">
             {syncStatus === "saved"
-              ? "Đã ghi xuống máy chủ & trình duyệt"
+              ? "Đã lưu trên trình duyệt này"
               : syncStatus === "saving"
                 ? "Đang đồng bộ..."
                 : "Lưu cục bộ trình duyệt"}

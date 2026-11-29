@@ -270,7 +270,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-3 text-[11px] text-[var(--fg-muted)]">
-            Tự động đồng bộ trình duyệt & tệp máy chủ — đóng trình duyệt không mất tiến độ.
+            Tiến độ tự động lưu riêng trong trình duyệt — đóng trang vẫn giữ dữ liệu trên thiết bị này.
           </p>
         </div>
       </section>
