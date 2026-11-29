@@ -9,6 +9,7 @@ import {
 } from "@/data/speaking-scenarios";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { AudioButton } from "@/components/audio/AudioButton";
+import { AiDataNotice } from "@/components/ai/AiDataNotice";
 
 interface TurnCoaching {
   pronunciationScore: number;
@@ -735,6 +736,7 @@ export function SpeakingPartnerLab({
         <section className="surface-card flex flex-col rounded-3xl overflow-hidden">
           {/* Room Header */}
           <div className="border-b border-[var(--border)] bg-[var(--bg)] px-5 py-4 space-y-3">
+            <AiDataNotice />
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">

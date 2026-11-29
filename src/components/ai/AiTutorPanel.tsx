@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { HskLesson } from "@/data/hsk";
 import { useProgress } from "@/components/providers/ProgressProvider";
+import { AiDataNotice } from "@/components/ai/AiDataNotice";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -163,6 +164,8 @@ export function AiTutorPanel({ lesson }: { lesson: HskLesson }) {
           </h3>
         </div>
       </div>
+
+      <AiDataNotice />
 
       {/* Quick Prompt Chips */}
       <div className="flex flex-wrap gap-2">

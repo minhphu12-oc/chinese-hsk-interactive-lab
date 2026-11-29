@@ -210,12 +210,12 @@ export function SiteHeader() {
 
             <div className="mt-5 space-y-4">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                <strong>✦ Một số công cụ học dùng được ngay.</strong> Chấm phát âm từ bản thu cần kết nối Gemini; nếu chưa có khóa, hệ thống sẽ không cho điểm để tránh đánh giá sai. Khóa cá nhân được lưu riêng trên trình duyệt này.
+                <strong>✦ Người học không cần tự lấy khóa AI.</strong> Chủ website cần cấu hình Gemini một lần trên máy chủ để mọi người dùng được; nếu chưa có khóa, chấm phát âm sẽ báo rõ và không cho điểm giả. Khóa cá nhân bên dưới chỉ là tùy chọn.
               </div>
 
               <details className="group border-t border-[var(--border)] pt-3">
                 <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]">
-                  <span>Nâng cao: Khóa Gemini riêng (không bắt buộc)</span>
+                  <span>Nâng cao: Khóa Gemini cá nhân (không bắt buộc)</span>
                   <span className="transition group-open:rotate-180">▾</span>
                 </summary>
                 <div className="mt-3 space-y-2">

@@ -8,6 +8,7 @@ import {
   stopChineseTts,
 } from "@/components/audio/AudioButton";
 import { useProgress } from "@/components/providers/ProgressProvider";
+import { AiDataNotice } from "@/components/ai/AiDataNotice";
 import {
   getLevelMeta,
   type HskLevelNumber,
@@ -1249,6 +1250,7 @@ export function HskMockExamClient() {
             {/* WRITING PART B: TARGET-WORD COMPOSITION (造句与写作) */}
             {q.kind === "writing-composition" && q.targetWord && (
               <div className="space-y-4">
+                <AiDataNotice />
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
                   <div className="flex items-center gap-3">
                     <div className="rounded-xl bg-[var(--vermilion-soft)] px-3.5 py-2 font-hanzi text-2xl font-bold text-[var(--vermilion)]">

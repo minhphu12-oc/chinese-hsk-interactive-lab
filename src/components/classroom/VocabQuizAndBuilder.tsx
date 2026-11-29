@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { VocabWord } from "@/data/hsk";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { AudioButton } from "@/components/audio/AudioButton";
+import { AiDataNotice } from "@/components/ai/AiDataNotice";
 
 interface SentenceGradeResponse {
   score: number;
@@ -212,6 +213,8 @@ export function VocabQuizAndBuilder({ words }: { words: VocabWord[] }) {
             Tự đặt câu tiếng Trung — AI sửa ngữ pháp & tự động lưu sổ tay
           </h3>
         </div>
+
+        <AiDataNotice />
 
         <form onSubmit={handleGradeSentence} className="space-y-4">
           <div>

@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { ALL_LESSONS, ALL_WORDS, type HskLesson, type VocabWord } from "@/data/hsk";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 export const FAST_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export function resolveGeminiApiKey(request: Request): string | null {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { VocabWord } from "@/data/hsk";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { AudioButton } from "@/components/audio/AudioButton";
+import { AiDataNotice } from "@/components/ai/AiDataNotice";
 
 interface PronunciationResult {
   overallScore: number;
@@ -501,6 +502,8 @@ export function PronunciationGrader({
             )}
           </div>
         </div>
+
+        <AiDataNotice />
 
         {/* Target Display */}
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 text-center">
