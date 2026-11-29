@@ -64,7 +64,7 @@ export default function NotebookPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--vermilion)]">
-            Sổ tay cá nhân & Lưu trữ bền vững
+            Sổ tay cá nhân & Sao lưu dữ liệu
           </span>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">
             Kho Từ Vựng Đã Lưu & Hồ Sơ Học Tập

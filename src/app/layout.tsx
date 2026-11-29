@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/ui/SiteHeader";
 export const metadata: Metadata = {
   title: "Hán Ngữ Lab — Tự Học Tiếng Trung Lộ Trình HSK 1 → HSK 6",
   description:
-    "Nền tảng tự học tiếng Trung tối giản, tập trung cao độ: lộ trình đầy đủ HSK 1 đến HSK 6, Audio 2 tốc độ, luyện viết chữ Hán trên ô chữ Mễ, chấm phát âm & hỏi đáp AI, giữ chuỗi Streak và lưu trữ tiến độ bền vững.",
+    "Nền tảng tự học tiếng Trung tối giản, tập trung cao độ: lộ trình đầy đủ HSK 1 đến HSK 6, Audio 2 tốc độ, luyện viết chữ Hán trên ô chữ Mễ, chấm phát âm & hỏi đáp AI, giữ chuỗi Streak và lưu tiến độ riêng trên trình duyệt.",
 };
 
 const THEME_INIT_SCRIPT = `
@@ -43,7 +43,7 @@ export default function RootLayout({
                 <p>
                   <strong className="text-[var(--fg)]">Hán Ngữ Lab</strong> · Lộ trình tự học HSK 1 → HSK 6 tích hợp Audio, Luyện nét chữ, SRS & Trợ lý AI
                 </p>
-                <p>Tự động lưu trữ tiến độ kép (Trình duyệt + Máy chủ)</p>
+                <p>Tiến độ được lưu riêng trong trình duyệt này</p>
               </div>
             </footer>
           </div>
