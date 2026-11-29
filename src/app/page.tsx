@@ -73,7 +73,7 @@ export default function HomePage() {
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-[var(--fg-muted)]">
-            Kết hợp bảng từ vựng Hán Việt hệ thống, giọng đọc Neural TTS tự nhiên 2 tốc độ, luyện viết trên ô chữ Mễ (米字格), phòng giao tiếp nhập vai AI, thi thử HSK 3 kỹ năng và thuật toán lặp lại ngắt quãng SM-2 với tiến độ lưu riêng trên thiết bị.
+            Kết hợp bảng từ vựng Hán Việt hệ thống, giọng đọc Neural TTS tự nhiên 2 tốc độ, luyện viết trên ô chữ Mễ (米字格), phòng giao tiếp nhập vai AI, thi thử HSK 3 kỹ năng và thuật toán lặp lại ngắt quãng SM-2. Tạo tài khoản bằng tên đăng nhập để đồng bộ tiến độ giữa các thiết bị.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -270,7 +270,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-3 text-[11px] text-[var(--fg-muted)]">
-            Tiến độ tự động lưu riêng trong trình duyệt — đóng trang vẫn giữ dữ liệu trên thiết bị này.
+            Tiến độ tự động lưu trên thiết bị. Đăng nhập bằng tên tài khoản để tiếp tục học và đồng bộ tiến độ ở thiết bị khác.
           </p>
         </div>
       </section>

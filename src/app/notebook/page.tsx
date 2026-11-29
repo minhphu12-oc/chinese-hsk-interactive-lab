@@ -19,6 +19,7 @@ export default function NotebookPage() {
     progress,
     hydrated,
     syncStatus,
+    account,
     lastSyncedAt,
     toggleBookmark,
     setDailyGoal,
@@ -74,10 +75,10 @@ export default function NotebookPage() {
           Trạng thái đồng bộ:{" "}
           <strong className="text-[var(--jade)]">
             {syncStatus === "saved"
-              ? "Đã lưu trên trình duyệt này"
+              ? account ? "Đã đồng bộ tài khoản" : "Đã lưu trên thiết bị này"
               : syncStatus === "saving"
                 ? "Đang đồng bộ..."
-                : "Lưu cục bộ trình duyệt"}
+                : "Chỉ lưu trên thiết bị"}
           </strong>
           {hydrated && lastSyncedAt && (
             <span className="ml-1 opacity-75">
@@ -109,7 +110,7 @@ export default function NotebookPage() {
 
         <div className="space-y-2.5">
           <h2 className="text-sm font-semibold">
-            Bảo toàn dữ liệu 3 lớp (LocalStorage + Server JSON + Tệp Backup)
+            Bảo toàn dữ liệu (tài khoản + thiết bị + tệp sao lưu)
           </h2>
           <div className="flex flex-wrap gap-2.5">
             <button

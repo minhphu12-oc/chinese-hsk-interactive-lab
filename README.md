@@ -21,7 +21,7 @@ Tiến độ học được lưu riêng trong trình duyệt và thiết bị b�
 - **Phòng luyện viết chữ Hán (`HanziWriter`):** Xem hoạt ảnh thứ tự nét bút chuẩn (đánh dấu màu đỏ chu sa cho bộ thủ) và tự tô/viết kiểm tra trực tiếp trên lưới ô chữ Mễ.
 - **Hệ thống AI Tích hợp sẵn 100% (Zero-Setup):**
   - Toàn bộ tính năng **Hội thoại nhập vai (`/api/ai/speaking-partner`)**, **Hỏi đáp Ngữ pháp (`/api/ai/chat`)**, **Chấm phát âm (`/api/ai/grade-speech`)** và **Chấm đặt câu (`/api/ai/grade-vocab`)** hoạt động ngay lập tức khi mở web mà không yêu cầu người dùng nhập API Key (tự động nâng cấp lên `@google/genai` nếu máy chủ có cấu hình `GEMINI_API_KEY`).
-- **Lưu tiến độ riêng tư:** Từ vựng SRS, chuỗi Streak, sổ tay và lịch sử thi được tự động lưu trong trình duyệt hiện tại; hỗ trợ xuất / nhập tệp sao lưu `.json` để chuyển dữ liệu sang thiết bị khác.
+- **Tài khoản và đồng bộ tiến độ:** Có thể tạo tài khoản hoặc đăng nhập chỉ bằng tên để lưu từ vựng SRS, chuỗi Streak, sổ tay và lịch sử thi trên máy chủ, rồi tiếp tục học ở thiết bị khác. Không có mật khẩu: ai biết tên đăng nhập có thể vào tài khoản đó. Khi chưa cấu hình `DATABASE_URL`, tiến độ vẫn được lưu trên trình duyệt hiện tại; hỗ trợ xuất / nhập tệp sao lưu `.json`.
 
 ## Khởi chạy trên máy cá nhân
 

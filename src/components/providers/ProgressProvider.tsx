@@ -24,11 +24,21 @@ import {
 } from "@/lib/srs";
 
 const STORAGE_KEY = "hsk_lab_progress_v1";
+const ACCOUNT_CACHE_KEY = "hsk_lab_progress_owner_v1";
 const API_KEY_STORAGE = "hsk_lab_gemini_key_v1";
+
+type AccountSummary = { username: string };
+type AccountActionResult = { ok: boolean; message: string };
 
 interface ProgressContextValue {
   progress: UserStudyProgress;
   hydrated: boolean;
+  account: AccountSummary | null;
+  accountReady: boolean;
+  accountEnabled: boolean;
+  loginWithUsername: (username: string) => Promise<AccountActionResult>;
+  registerWithUsername: (username: string) => Promise<AccountActionResult>;
+  logoutAccount: () => Promise<void>;
   syncStatus: "idle" | "saving" | "saved" | "local-only";
   lastSyncedAt: string | null;
   dueWordIds: string[];
@@ -62,15 +72,18 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   >("idle");
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [customApiKey, setCustomApiKeyState] = useState<string>("");
+  const [account, setAccount] = useState<AccountSummary | null>(null);
+  const [accountReady, setAccountReady] = useState(false);
+  const [accountEnabled, setAccountEnabled] = useState(true);
 
   const latestProgressRef = useRef<UserStudyProgress>(progress);
+  const accountRef = useRef<AccountSummary | null>(null);
 
   useEffect(() => {
     latestProgressRef.current = progress;
   }, [progress]);
 
-  // Keep each learner's progress in their own browser; serverless instances
-  // must never share one global progress snapshot between visitors.
+  // Load either this browser's anonymous progress or the signed-in account copy.
   useEffect(() => {
     let cancelled = false;
 
@@ -95,10 +108,67 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
         // Ignore malformed storage
       }
 
-      if (!cancelled) {
-        setSyncStatus("saved");
-        setLastSyncedAt(new Date().toISOString());
-        setHydrated(true);
+      const cachedOwner = window.localStorage.getItem(ACCOUNT_CACHE_KEY);
+      try {
+        const response = await fetch("/api/account", { cache: "no-store" });
+        const data = (await response.json()) as {
+          ok?: boolean;
+          enabled?: boolean;
+          user?: AccountSummary | null;
+        };
+        if (cancelled) return;
+        setAccountEnabled(Boolean(data.enabled));
+
+        if (data.ok && data.user?.username) {
+          const progressResponse = await fetch("/api/account/progress", {
+            cache: "no-store",
+          });
+          const progressData = (await progressResponse.json()) as {
+            ok?: boolean;
+            progress?: Partial<UserStudyProgress>;
+          };
+          if (!progressResponse.ok || !progressData.progress || cancelled) {
+            throw new Error("Không tải được tiến độ tài khoản.");
+          }
+
+          const remote = normalizeProgressSnapshot(progressData.progress);
+          const merged = cachedOwner === data.user.username
+            ? mergeProgressSnapshots(localSnapshot, remote)
+            : remote;
+          accountRef.current = data.user;
+          setAccount(data.user);
+          setProgress(merged);
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          window.localStorage.setItem(ACCOUNT_CACHE_KEY, data.user.username);
+          setSyncStatus("saved");
+          setLastSyncedAt(new Date().toISOString());
+        } else {
+          accountRef.current = null;
+          setAccount(null);
+          if (cachedOwner) {
+            // Do not leave the previous account's cached progress visible when signed out.
+            const fresh = createInitialProgress();
+            setProgress(fresh);
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+            window.localStorage.removeItem(ACCOUNT_CACHE_KEY);
+          } else if (localSnapshot) {
+            setProgress(localSnapshot);
+          }
+          setSyncStatus(data.enabled === false ? "local-only" : "saved");
+          setLastSyncedAt(new Date().toISOString());
+        }
+      } catch {
+        if (cancelled) return;
+        setAccountEnabled(false);
+        accountRef.current = cachedOwner ? { username: cachedOwner } : null;
+        setAccount(accountRef.current);
+        if (localSnapshot) setProgress(localSnapshot);
+        setSyncStatus("local-only");
+      } finally {
+        if (!cancelled) {
+          setHydrated(true);
+          setAccountReady(true);
+        }
       }
     })();
 
@@ -107,7 +177,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Persist locally so multiple visitors never share study data.
+  // Cache locally and sync signed-in progress to the user's account.
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -116,11 +186,31 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       // Storage quota full fallback
     }
 
-    setSyncStatus("saved");
-    setLastSyncedAt(new Date().toISOString());
-  }, [progress, hydrated]);
+    if (!account) {
+      setSyncStatus("saved");
+      setLastSyncedAt(new Date().toISOString());
+      return;
+    }
 
-  // Flush local storage when the tab closes or hides.
+    setSyncStatus("saving");
+    const timer = window.setTimeout(() => {
+      void fetch("/api/account/progress", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ progress }),
+      })
+        .then((response) => {
+          if (!response.ok) throw new Error("Account sync failed");
+          setSyncStatus("saved");
+          setLastSyncedAt(new Date().toISOString());
+        })
+        .catch(() => setSyncStatus("local-only"));
+    }, 650);
+
+    return () => window.clearTimeout(timer);
+  }, [progress, hydrated, account]);
+
+  // Flush the local cache and any pending account save when the tab closes.
   useEffect(() => {
     const flushOnLeave = () => {
       if (!hydrated) return;
@@ -129,6 +219,13 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
           STORAGE_KEY,
           JSON.stringify(latestProgressRef.current),
         );
+        if (accountRef.current && navigator.sendBeacon) {
+          const payload = new Blob(
+            [JSON.stringify({ progress: latestProgressRef.current })],
+            { type: "application/json" },
+          );
+          navigator.sendBeacon("/api/account/progress", payload);
+        }
       } catch {
         // Ignore beacon errors
       }
@@ -159,6 +256,93 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // Ignore
+    }
+  }, []);
+
+  const loginWithUsername = useCallback(async (username: string): Promise<AccountActionResult> => {
+    try {
+      const response = await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", username }),
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        user?: AccountSummary;
+        progress?: Partial<UserStudyProgress>;
+        message?: string;
+      };
+      if (!response.ok || !data.ok || !data.user || !data.progress) {
+        return { ok: false, message: data.message ?? "Không đăng nhập được." };
+      }
+
+      const remote = normalizeProgressSnapshot(data.progress);
+      accountRef.current = data.user;
+      setAccount(data.user);
+      setAccountEnabled(true);
+      setProgress(remote);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+      window.localStorage.setItem(ACCOUNT_CACHE_KEY, data.user.username);
+      setSyncStatus("saved");
+      setLastSyncedAt(new Date().toISOString());
+      return { ok: true, message: `Đã vào tài khoản ${data.user.username}.` };
+    } catch {
+      return { ok: false, message: "Không kết nối được máy chủ. Tiến độ cục bộ vẫn được giữ." };
+    }
+  }, []);
+
+  const registerWithUsername = useCallback(async (username: string): Promise<AccountActionResult> => {
+    try {
+      const response = await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register",
+          username,
+          progress: latestProgressRef.current,
+        }),
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        user?: AccountSummary;
+        progress?: Partial<UserStudyProgress>;
+        message?: string;
+      };
+      if (!response.ok || !data.ok || !data.user || !data.progress) {
+        return { ok: false, message: data.message ?? "Không tạo được tài khoản." };
+      }
+
+      const remote = normalizeProgressSnapshot(data.progress);
+      accountRef.current = data.user;
+      setAccount(data.user);
+      setAccountEnabled(true);
+      setProgress(remote);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+      window.localStorage.setItem(ACCOUNT_CACHE_KEY, data.user.username);
+      setSyncStatus("saved");
+      setLastSyncedAt(new Date().toISOString());
+      return { ok: true, message: `Đã tạo tài khoản ${data.user.username}.` };
+    } catch {
+      return { ok: false, message: "Không kết nối được máy chủ. Tiến độ cục bộ vẫn được giữ." };
+    }
+  }, []);
+
+  const logoutAccount = useCallback(async () => {
+    try {
+      await fetch("/api/account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } finally {
+      accountRef.current = null;
+      setAccount(null);
+      const fresh = createInitialProgress();
+      setProgress(fresh);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+      window.localStorage.removeItem(ACCOUNT_CACHE_KEY);
+      setSyncStatus("saved");
+      setLastSyncedAt(new Date().toISOString());
     }
   }, []);
 
@@ -347,6 +531,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     () => ({
       progress,
       hydrated,
+      account,
+      accountReady,
+      accountEnabled,
+      loginWithUsername,
+      registerWithUsername,
+      logoutAccount,
       syncStatus,
       lastSyncedAt,
       dueWordIds,
@@ -368,6 +558,12 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     [
       progress,
       hydrated,
+      account,
+      accountReady,
+      accountEnabled,
+      loginWithUsername,
+      registerWithUsername,
+      logoutAccount,
       syncStatus,
       lastSyncedAt,
       dueWordIds,

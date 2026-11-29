@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { ThemeToggle } from "./ThemeToggle";
+import { AccountAccess } from "./AccountAccess";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const {
     progress,
     syncStatus,
+    account,
     dueWordIds,
     customApiKey,
     setCustomApiKey,
@@ -124,9 +126,10 @@ export function SiteHeader() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
+            <AccountAccess />
             {/* Persistent Data Sync Indicator */}
             <span
-              title="Tiến độ được lưu riêng trên trình duyệt này"
+              title={account ? "Tiến độ đang đồng bộ với tài khoản" : "Tiến độ được lưu trên thiết bị này"}
               className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--fg-muted)] lg:inline-flex"
             >
               <span
@@ -138,7 +141,13 @@ export function SiteHeader() {
                       : "bg-sky-500"
                 }`}
               />
-              {syncStatus === "saving" ? "Đang lưu..." : "Đã lưu trên thiết bị"}
+              {syncStatus === "saving"
+                ? "Đang đồng bộ..."
+                : syncStatus === "local-only"
+                  ? "Chỉ lưu trên máy"
+                  : account
+                    ? "Đã đồng bộ"
+                    : "Đã lưu trên máy"}
             </span>
 
             {/* Daily Streak Pill */}
@@ -211,7 +220,9 @@ export function SiteHeader() {
                   Sao lưu Tiến độ Học tập
                 </h2>
                 <p className="mt-1 text-xs text-[var(--fg-muted)]">
-                  Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay được lưu riêng trong trình duyệt này. Dùng Sao lưu để chuyển dữ liệu sang thiết bị khác.
+                  {account
+                    ? `Tiến độ, lịch sử thi và sổ tay đang đồng bộ với tài khoản ${account.username}. Tệp sao lưu giúp anh giữ thêm một bản riêng.`
+                    : "Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay được lưu trên trình duyệt này. Tạo tài khoản để tiếp tục học trên thiết bị khác."}
                 </p>
               </div>
               <button
