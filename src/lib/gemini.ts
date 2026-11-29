@@ -9,6 +9,7 @@ export function resolveGeminiApiKey(request: Request): string | null {
   if (headerKey) return headerKey;
   const envKey = (
     process.env.GEMINI_API_KEY ??
+    process.env.Gemini_API ??
     process.env.GOOGLE_API_KEY ??
     ""
   ).trim();
