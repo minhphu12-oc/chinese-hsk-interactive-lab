@@ -1,4 +1,5 @@
 import type { HskLevelNumber } from "./types";
+import { EXTRA_MOCK_QUESTIONS_BY_LEVEL } from "./mock-exams-bank";
 
 export type ExamSectionKey = "listening" | "reading" | "writing";
 
@@ -2194,6 +2195,131 @@ export const HSK_MOCK_EXAMS: HskMockExam[] = [
 export function getMockExamByLevel(level: HskLevelNumber): HskMockExam {
   const found = HSK_MOCK_EXAMS.find((exam) => exam.level === level);
   return found ?? HSK_MOCK_EXAMS[0];
+}
+
+export function getMockQuestionPoolByLevel(
+  level: HskLevelNumber,
+): MockExamQuestion[] {
+  const baseExam = getMockExamByLevel(level);
+  const extras = EXTRA_MOCK_QUESTIONS_BY_LEVEL[level] ?? [];
+  return [...baseExam.questions, ...extras];
+}
+
+export function getExamQuestionSignature(exam: HskMockExam): string {
+  return exam.questions
+    .map((q) => q.id)
+    .slice()
+    .sort()
+    .join("|");
+}
+
+function shuffleArray<T>(items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const OPTION_KEYS = ["A", "B", "C", "D", "E", "F"];
+
+function shuffleQuestionChoices(q: MockExamQuestion): MockExamQuestion {
+  if (
+    (q.kind === "listening-mcq" ||
+      q.kind === "reading-fill" ||
+      q.kind === "reading-passage") &&
+    q.options.length >= 2
+  ) {
+    const correctOpt = q.options.find((o) => o.key === q.answer);
+    const shuffled = shuffleArray(q.options).map((opt, idx) => ({
+      ...opt,
+      key: OPTION_KEYS[idx] ?? opt.key,
+    }));
+    const newAnswer =
+      shuffled.find(
+        (opt) =>
+          correctOpt &&
+          opt.textZh === correctOpt.textZh &&
+          opt.pinyin === correctOpt.pinyin,
+      )?.key ?? q.answer;
+    const updatedExplanation =
+      newAnswer !== q.answer
+        ? q.explanation
+            .replace(
+              new RegExp(`(Chọn|đáp án(?: đúng)? là)\\s+${q.answer}\\b`, "g"),
+              `$1 ${newAnswer}`,
+            )
+            .replace(new RegExp(`\\(${q.answer}\\)`, "g"), `(${newAnswer})`)
+        : q.explanation;
+    return {
+      ...q,
+      options: shuffled,
+      answer: newAnswer,
+      explanation: updatedExplanation,
+    };
+  }
+
+  if (q.kind === "writing-scramble" && q.tiles && q.tiles.length > 1) {
+    return {
+      ...q,
+      tiles: shuffleArray(q.tiles),
+    };
+  }
+
+  return q;
+}
+
+export function createRandomizedMockExam(
+  level: HskLevelNumber,
+  previousSignature?: string,
+): HskMockExam {
+  const baseExam = getMockExamByLevel(level);
+  const pool = getMockQuestionPoolByLevel(level);
+
+  const byKind = (kind: ExamQuestionKind) =>
+    pool.filter((q) => q.kind === kind);
+
+  const drawSet = (): MockExamQuestion[] => {
+    const listening = [
+      ...shuffleArray(byKind("listening-tf")).slice(0, 2),
+      ...shuffleArray(byKind("listening-mcq")).slice(0, 2),
+    ];
+    const reading = [
+      ...shuffleArray(byKind("reading-fill")).slice(0, 2),
+      ...shuffleArray(byKind("reading-order")).slice(0, 1),
+      ...shuffleArray(byKind("reading-passage")).slice(0, 1),
+    ];
+    const writing = [
+      ...shuffleArray(byKind("writing-scramble")).slice(0, 2),
+      ...shuffleArray(byKind("writing-composition")).slice(0, 2),
+    ];
+    return [...listening, ...reading, ...writing];
+  };
+
+  let picked = drawSet();
+  if (previousSignature) {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const sig = picked
+        .map((q) => q.id)
+        .slice()
+        .sort()
+        .join("|");
+      if (sig !== previousSignature) break;
+      picked = drawSet();
+    }
+  }
+
+  const questions = picked.map((q, index) => ({
+    ...shuffleQuestionChoices(q),
+    number: index + 1,
+  }));
+
+  return {
+    ...baseExam,
+    id: `${baseExam.id}-rand-${Date.now()}`,
+    questions,
+  };
 }
 
 export function normalizeChineseSentence(input: string): string {

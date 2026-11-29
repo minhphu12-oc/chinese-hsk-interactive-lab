@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { getWordById, type HskLevelNumber } from "./index";
 import {
   HSK_MOCK_EXAMS,
+  createRandomizedMockExam,
   evaluateMockQuestion,
+  getExamQuestionSignature,
   getMockExamByLevel,
+  getMockQuestionPoolByLevel,
   normalizeChineseSentence,
   scoreMockExam,
 } from "./mock-exams";
@@ -215,5 +218,62 @@ describe("Official HSK 1–6 Mock Exams dataset & 300-point scoring engine", () 
     const missingTarget = evaluateMockQuestion(compQ, "我今天去学校学习汉语。");
     expect(missingTarget.isCorrect).toBe(false);
     expect(missingTarget.earnedPoints).toBeLessThan(15);
+  });
+
+  it("expands every HSK level pool to 24+ questions and generates valid randomized 300-point exams", () => {
+    const seenPoolIds = new Set<string>();
+
+    for (const level of EXPECTED_LEVELS) {
+      const pool = getMockQuestionPoolByLevel(level);
+      expect(pool.length).toBeGreaterThanOrEqual(24);
+
+      for (const q of pool) {
+        expect(seenPoolIds.has(q.id)).toBe(false);
+        seenPoolIds.add(q.id);
+        for (const wordId of q.testedWordIds) {
+          expect(getWordById(wordId), `Missing wordId ${wordId} in ${q.id}`).toBeDefined();
+        }
+        if (q.kind === "writing-scramble") {
+          const joinedTiles = normalizeChineseSentence(
+            (q.tiles ?? []).map((t) => t.textZh).join(""),
+          );
+          const sortedTiles = Array.from(joinedTiles).sort().join("");
+          const sortedAnswer = Array.from(normalizeChineseSentence(q.answer))
+            .sort()
+            .join("");
+          expect(sortedTiles).toBe(sortedAnswer);
+        }
+        if (q.kind === "writing-composition") {
+          expect(q.targetWord).toBeDefined();
+          expect(q.answer.includes(q.targetWord!.hanzi)).toBe(true);
+          expect(getWordById(q.targetWord!.wordId)?.hanzi).toBe(
+            q.targetWord!.hanzi,
+          );
+        }
+      }
+
+      const firstDraw = createRandomizedMockExam(level);
+      const secondDraw = createRandomizedMockExam(
+        level,
+        getExamQuestionSignature(firstDraw),
+      );
+      expect(firstDraw.questions).toHaveLength(12);
+      expect(secondDraw.questions).toHaveLength(12);
+      expect(getExamQuestionSignature(secondDraw)).not.toBe(
+        getExamQuestionSignature(firstDraw),
+      );
+
+      for (const drawn of [firstDraw, secondDraw]) {
+        const perfect: Record<string, string> = {};
+        for (const q of drawn.questions) {
+          perfect[q.id] = q.answer;
+        }
+        const summary = scoreMockExam(drawn, perfect);
+        expect(summary.listeningScore).toBe(100);
+        expect(summary.readingScore).toBe(100);
+        expect(summary.writingScore).toBe(100);
+        expect(summary.totalScore).toBe(300);
+      }
+    }
   });
 });

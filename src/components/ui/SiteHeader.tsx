@@ -2,36 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountAccess } from "./AccountAccess";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const {
-    progress,
-    syncStatus,
-    account,
-    dueWordIds,
-    customApiKey,
-    setCustomApiKey,
-  } = useProgress();
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [keyDraft, setKeyDraft] = useState(customApiKey);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-
-  const openModal = () => {
-    setKeyDraft(customApiKey);
-    setStatusMessage(null);
-    setModalOpen(true);
-  };
-
-  const handleSaveSettings = () => {
-    setCustomApiKey(keyDraft);
-    setStatusMessage("Đã lưu khóa Gemini API cục bộ trên trình duyệt của bạn.");
-  };
+  const { progress, syncStatus, account, dueWordIds } = useProgress();
 
   const navItems = [
     { href: "/", label: "Lộ trình HSK 1–6" },
@@ -135,15 +112,6 @@ export function SiteHeader() {
               <span>{progress.streak.current} ngày</span>
             </Link>
 
-            {/* Account Settings Button */}
-            <button
-              type="button"
-              onClick={openModal}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--fg-muted)] transition hover:border-[var(--vermilion)] hover:text-[var(--fg)]"
-            >
-              <span>⚙ Cài đặt</span>
-            </button>
-
             <ThemeToggle />
           </div>
         </div>
@@ -176,79 +144,6 @@ export function SiteHeader() {
           })}
         </div>
       </header>
-
-      {/* Account and AI Settings Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="surface-card w-full max-w-lg rounded-2xl p-6 shadow-xl animate-fade-up"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold">
-                  Cài đặt
-                </h2>
-                <p className="mt-1 text-xs text-[var(--fg-muted)]">
-                  {account
-                    ? `Tiến độ, lịch sử thi và sổ tay đang đồng bộ với tài khoản ${account.username}.`
-                    : "Tiến độ học, lịch sử thi thử HSK, chuỗi Streak và sổ tay được lưu trên trình duyệt này. Tạo tài khoản để tiếp tục học trên thiết bị khác."}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-[var(--fg-muted)] hover:bg-[var(--bg-muted)] hover:text-[var(--fg)]"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                <strong>✦ Người học không cần tự lấy khóa AI.</strong> Chủ website có thể cấu hình Gemini một lần trên máy chủ để mọi người dùng được; nếu chưa có khóa, các tính năng trợ lý AI sẽ báo rõ. Khóa cá nhân bên dưới chỉ là tùy chọn.
-              </div>
-
-              <details className="group border-t border-[var(--border)] pt-3">
-                <summary className="cursor-pointer list-none flex items-center justify-between text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]">
-                  <span>Nâng cao: Khóa Gemini cá nhân (không bắt buộc)</span>
-                  <span className="transition group-open:rotate-180">▾</span>
-                </summary>
-                <div className="mt-3 space-y-2">
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      value={keyDraft}
-                      onChange={(e) => setKeyDraft(e.target.value)}
-                      placeholder="AIzaSy... (khóa Gemini cá nhân, nếu có)"
-                      className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[var(--vermilion)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleSaveSettings}
-                      className="rounded-xl bg-[var(--vermilion)] px-4 py-2 text-sm font-medium text-white transition hover:opacity-95"
-                    >
-                      Lưu
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-[var(--fg-muted)]">
-                    Chỉ dành cho người dùng muốn kết nối hạn mức khóa Gemini cá nhân riêng trên trình duyệt.
-                  </p>
-                </div>
-              </details>
-
-              {statusMessage && (
-                <div className="rounded-xl bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                  {statusMessage}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }
